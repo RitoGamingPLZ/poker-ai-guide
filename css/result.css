@@ -42,7 +42,7 @@
   paint-order: stroke fill;
 }
 .subtitle span { display: inline-block; }
-.subtitle .subtitle-en { display: block; font-family: Film, serif; font-size: 0.7em; }
+.subtitle:lang(en) { font-family: Film, serif; }
 .subtitle.is-said { visibility: hidden; } /* keeps its space, so the rows stay put */
 
 .again { align-self: center; }

@@ -2,7 +2,7 @@
 import { renderCard } from './cardRenderer.js';
 import { renderPieSvg } from './pieRenderer.js';
 import { englishSubtitle, moviePhrases } from './subtitle.js';
-import { t } from './i18n.js';
+import { lang, t } from './i18n.js';
 import { voice } from './voice.js';
 
 export function createResultView(container, { onScanAgain }) {
@@ -11,7 +11,7 @@ export function createResultView(container, { onScanAgain }) {
   container.innerHTML = `
     <div class="result">
       <div class="rows" id="rows"></div>
-      <p class="subtitle" id="subtitle" lang="zh-HK"></p>
+      <p class="subtitle" id="subtitle" lang="${lang === 'en' ? 'en' : 'zh-HK'}"></p>
       <button type="button" class="link again" id="again">${t.again}</button>
     </div>`;
 
@@ -44,9 +44,11 @@ export function createResultView(container, { onScanAgain }) {
     const phrases = moviePhrases(top3);
     const subtitle = $('#subtitle');
     showLine(true);
-    subtitle.innerHTML = phrases
+    // One language on screen, the user's. The voice stays Cantonese either way.
+    if (lang === 'en') subtitle.textContent = englishSubtitle(top3);
+    else subtitle.innerHTML = phrases
       .map((phrase, i, all) => `<span>${phrase}${i < all.length - 1 ? '，' : ''}</span>`)
-      .join('<wbr>') + `<span class="subtitle-en" lang="en">${englishSubtitle(top3)}</span>`;
+      .join('<wbr>');
     container.style.setProperty('--rows', top3.length);
 
     // Read the line out once the screen is complete, as the film does

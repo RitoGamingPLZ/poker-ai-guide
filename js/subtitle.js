@@ -49,7 +49,7 @@ export function moviePhrases(top3) {
   return shown.map((item) => `${numberToChinese(item.percent)}巴仙係${SUIT_HK[item.suit]}${RANK_HK[item.rank]}`);
 }
 
-/** The same line in English, shown under the Cantonese one. */
+/** The same line in English, for users whose browser is set to English. */
 export function englishSubtitle(top3) {
   const shown = (top3 || []).slice(0, 3).filter((item) => item.percent > 0);
   if (shown.length === 0) return "Can't see the card. Please take another photo.";
