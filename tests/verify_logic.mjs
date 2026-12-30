@@ -1,0 +1,178 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { renderCardSvg, normalizeCardCode } from '../js/cardRenderer.js';
+import { renderPieSvg } from '../js/pieRenderer.js';
+import {
+  computeTop3Probabilities,
+  decodeYoloOutput,
+  iou,
+} from '../js/detector.js';
+import { formatMovieSubtitle, numberToChinese } from '../js/subtitle.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const SUITS = ['S', 'H', 'D', 'C'];
+
+console.log('1) Testing cardRenderer for all 52 standard playing cards...');
+let cardCount = 0;
+for (const r of RANKS) {
+  for (const s of SUITS) {
+    const code = `${r}${s}`;
+    const svg = renderCardSvg(code, { className: 'movie-card-svg' });
+    assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>'), `Invalid SVG wrapper for ${code}`);
+    assert.ok(svg.includes(`data-card="${code}"`), `Missing data-card for ${code}`);
+    assert.ok(svg.includes(`>${r}</text>`), `Missing rank text ${r} for ${code}`);
+    assert.ok(!svg.includes('NaN'), `NaN found in SVG for ${code}`);
+    assert.ok(!svg.includes('undefined'), `undefined found in SVG for ${code}`);
+    if (code === 'AS') {
+      assert.ok(svg.includes('stroke-dasharray="2.1 1.4"'), 'AS should include ornate filigree ring');
+    }
+    cardCount += 1;
+  }
+}
+// Normalization edge cases
+assert.equal(normalizeCardCode('10c').code, '10C');
+assert.equal(normalizeCardCode(' 0S ').code, '10S');
+assert.equal(normalizeCardCode('TS').code, '10S');
+assert.equal(normalizeCardCode('invalid').code, 'AS');
+console.log(`   PASS: ${cardCount}/52 cards + normalization edge cases OK`);
+
+console.log('2) Testing pieRenderer across percentages & all 3 row styles...');
+const testPercents = [0, 1, 5, 20, 50, 78, 99, 100];
+for (let row = 0; row < 3; row++) {
+  for (const pct of testPercents) {
+    const svg = renderPieSvg(pct, row, { className: 'movie-pie-svg' });
+    assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>'), `Invalid SVG for row=${row} pct=${pct}`);
+    assert.ok(svg.includes(`data-percent="${pct}"`), `Missing data-percent for ${pct}`);
+    assert.ok(svg.includes('shape-rendering="crispEdges"'), 'Missing crispEdges pixel text group');
+    assert.ok(svg.includes('<rect '), 'Missing pixel bitmap rects');
+    assert.ok(!svg.includes('NaN'), `NaN found in pie SVG row=${row} pct=${pct}`);
+    assert.ok(!svg.includes('Infinity'), `Infinity found in pie SVG row=${row} pct=${pct}`);
+    if (pct === 0) assert.ok(svg.includes('fill="#ba332b"'));
+    if (pct === 100) assert.ok(svg.includes('fill="#1f4cc9"'));
+  }
+}
+console.log(`   PASS: ${testPercents.length * 3} pie chart combinations OK`);
+
+console.log('3) Testing subtitle formatter...');
+assert.equal(numberToChinese(78), '七十八');
+assert.equal(numberToChinese(20), '二十');
+assert.equal(numberToChinese(5), '五');
+assert.equal(numberToChinese(100), '一百');
+const sub = formatMovieSubtitle([
+  { code: 'AS', rank: 'A', suit: 'S', percent: 78 },
+  { code: '4S', rank: '4', suit: 'S', percent: 20 },
+  { code: '10S', rank: '10', suit: 'S', percent: 5 },
+]);
+assert.equal(sub, '七十八巴仙係黑桃煙士，二十巴仙係黑桃四，五巴仙係黑桃十');
+console.log(`   PASS: "${sub}"`);
+
+console.log('4) Testing detector pure helpers (computeTop3Probabilities & decodeYoloOutput)...');
+const classesMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'model', 'classes.json'), 'utf8'));
+const classes = classesMeta.classes;
+assert.equal(classes.length, 52, `Expected 52 classes, got ${classes.length}`);
+
+const idxAS = classes.indexOf('AS');
+const idx4S = classes.indexOf('4S');
+const idx10S = classes.indexOf('10S');
+const idxKH = classes.indexOf('KH');
+assert.ok(idxAS >= 0 && idx4S >= 0 && idx10S >= 0 && idxKH >= 0, 'Core classes must exist in model/classes.json');
+
+// Case A: Ambiguous partial card scores [0.78, 0.20, 0.05]
+const ambigScores = new Float32Array(52);
+ambigScores[idxAS] = 0.78;
+ambigScores[idx4S] = 0.20;
+ambigScores[idx10S] = 0.05;
+const top3Ambig = computeTop3Probabilities(ambigScores, classes);
+assert.equal(top3Ambig.length, 3);
+assert.equal(top3Ambig[0].code, 'AS');
+assert.equal(top3Ambig[1].code, '4S');
+assert.equal(top3Ambig[2].code, '10S');
+const sumAmbig = top3Ambig.reduce((a, b) => a + b.percent, 0);
+assert.ok(sumAmbig <= 100 && sumAmbig >= 99, `Unexpected sum=${sumAmbig}`);
+
+// Case B: High-certainty single spike
+const sharpScores = new Float32Array(52);
+sharpScores[idxKH] = 0.94;
+const top3Sharp = computeTop3Probabilities(sharpScores, classes);
+assert.equal(top3Sharp[0].code, 'KH');
+assert.equal(top3Sharp[0].percent, 94);
+assert.ok(top3Sharp.reduce((a, b) => a + b.percent, 0) <= 100);
+
+// Case C: Synthetic YOLO tensor [1, 56, 4] with:
+//   anchor 0: top-left AS corner
+//   anchor 1: overlapping noisy box (should merge via NMS & preserve 4S confusion score!)
+//   anchor 2: bottom-right AS corner (dual-corner merge into same AS card!)
+//   anchor 3: separate KH card
+const numAnchors = 4;
+const channels = 4 + 52;
+const data = new Float32Array(channels * numAnchors);
+const setAnchor = (a, cx, cy, w, h, clsMap) => {
+  data[0 * numAnchors + a] = cx;
+  data[1 * numAnchors + a] = cy;
+  data[2 * numAnchors + a] = w;
+  data[3 * numAnchors + a] = h;
+  for (const [ci, val] of Object.entries(clsMap)) {
+    data[(4 + Number(ci)) * numAnchors + a] = val;
+  }
+};
+setAnchor(0, 100, 100, 60, 80, { [idxAS]: 0.78, [idx10S]: 0.05 });
+setAnchor(1, 102, 102, 60, 80, { [idxAS]: 0.62, [idx4S]: 0.24 });
+setAnchor(2, 310, 310, 58, 78, { [idxAS]: 0.81 });
+setAnchor(3, 250, 120, 60, 80, { [idxKH]: 0.66 });
+
+const decoded = decodeYoloOutput(data, [1, channels, numAnchors], classes, {
+  scale: 1,
+  padX: 0,
+  padY: 0,
+  origW: 416,
+  origH: 416,
+});
+assert.equal(decoded.length, 2, `Expected 2 distinct merged cards (AS & KH), got ${decoded.length}`);
+assert.equal(decoded[0].primaryCard, 'AS');
+assert.equal(decoded[0].boxes.length, 2, 'Expected dual-corner AS boxes to merge');
+assert.equal(decoded[0].top3[1].code, '4S', 'NMS cluster should preserve runner-up 4S score');
+assert.equal(decoded[0].top3[2].code, '10S', 'NMS cluster should preserve runner-up 10S score');
+assert.equal(decoded[1].primaryCard, 'KH');
+
+// Case D: Empty frame below confFloor
+const emptyData = new Float32Array(channels * 5);
+const emptyRes = decodeYoloOutput(emptyData, [1, channels, 5], classes, { origW: 416, origH: 416 });
+assert.equal(emptyRes.length, 0);
+
+// Case E: IoU sanity
+assert.equal(Math.round(iou({ x1: 0, y1: 0, x2: 10, y2: 10 }, { x1: 0, y1: 0, x2: 10, y2: 10 }) * 100), 100);
+assert.equal(Math.round(iou({ x1: 0, y1: 0, x2: 10, y2: 10 }, { x1: 20, y1: 20, x2: 30, y2: 30 }) * 100), 0);
+
+console.log('   PASS: All detector decoding, NMS clustering, and dual-corner merge checks OK');
+
+console.log('5) Verifying samples manifest, real web photos, and guideView module...');
+const manifestPath = path.join(ROOT, 'samples', 'manifest.json');
+assert.ok(fs.existsSync(manifestPath), 'Missing samples/manifest.json');
+const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+assert.ok(Array.isArray(manifest) && manifest.length >= 6, `Expected >= 6 samples in manifest, got ${manifest.length}`);
+for (const item of manifest) {
+  const full = path.join(ROOT, item.src.replace(/^\.\//, ''));
+  assert.ok(fs.existsSync(full), `Sample image missing: ${item.src}`);
+  assert.ok(fs.statSync(full).size > 4000, `Sample image too small: ${item.src}`);
+}
+const { createGuideView } = await import('../js/guideView.js');
+assert.equal(typeof createGuideView, 'function', 'guideView must export createGuideView');
+
+const metricsPath = path.join(ROOT, 'data', 'training-metrics.json');
+if (fs.existsSync(metricsPath)) {
+  const metrics = JSON.parse(fs.readFileSync(metricsPath, 'utf8'));
+  assert.ok(Array.isArray(metrics.epochHistory) && metrics.epochHistory.length > 0, 'epochHistory must be non-empty');
+  assert.ok(Array.isArray(metrics.onnxFormats) && metrics.onnxFormats.length === 3, 'Expected FP32/FP16/INT8 rows');
+  assert.ok(metrics.deployedModel?.sizeMB > 0 && metrics.deployedModel.sizeMB < 25, 'Deployed model must fit under 25 MiB');
+  console.log(`   PASS: ${manifest.length} samples + training-metrics.json (${metrics.epochHistory.length} epochs, ${metrics.deployedModel.sizeMB} MB) OK`);
+} else {
+  console.log(`   PASS: ${manifest.length} samples + guideView OK (training-metrics.json pending)`);
+}
+
+console.log('\nALL LOGIC TESTS PASSED!');

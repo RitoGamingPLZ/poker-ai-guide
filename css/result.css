@@ -1,0 +1,297 @@
+/* Exact God of Gamblers II (賭俠) CRT Probability Screen */
+
+.view-result {
+  background: #080c10;
+  padding: max(10px, env(safe-area-inset-top)) 10px calc(16px + env(safe-area-inset-bottom));
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* Outer 1990s CRT Monitor Bezel */
+.crt-bezel {
+  width: 100%;
+  max-width: 920px;
+  padding: clamp(8px, 1.8vw, 18px);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #1b2026 0%, #0e1217 100%);
+  border: 2px solid #2b333c;
+  box-shadow:
+    inset 0 2px 6px rgba(255, 255, 255, 0.05),
+    0 20px 60px rgba(0, 0, 0, 0.78);
+}
+
+/* Bright Aqua/Cyan CRT Phosphor Screen */
+.crt-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: 360px;
+  border-radius: 6px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%, #84e1ea 0%, #6fd3dd 56%, #56bac5 100%);
+  box-shadow:
+    inset 0 0 42px rgba(10, 48, 56, 0.32),
+    0 0 22px rgba(111, 211, 221, 0.16);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Subtle horizontal CRT scanlines & mid-screen raster seam like the movie */
+.crt-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(16, 48, 56, 0.045) 0px,
+      rgba(16, 48, 56, 0.045) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+.crt-screen::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  pointer-events: none;
+  z-index: 3;
+  background: rgba(20, 72, 82, 0.08);
+}
+
+/* 3 Equal Horizontal Movie Rows */
+.movie-rows {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: clamp(6px, 1.8vw, 18px) clamp(8px, 3vw, 44px);
+  gap: clamp(4px, 1vw, 10px);
+}
+
+.movie-row {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: clamp(58px, 17vw, 128px) 1fr clamp(64px, 19vw, 152px);
+  align-items: center;
+  gap: clamp(6px, 2vw, 24px);
+}
+
+.movie-card-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  max-height: 148px;
+}
+
+.movie-card-svg {
+  height: 94%;
+  width: auto;
+  max-width: 100%;
+  max-height: 142px;
+  filter: drop-shadow(1px 2px 1px rgba(10, 35, 42, 0.25));
+}
+
+.movie-caption {
+  font-family: var(--font-movie-serif);
+  font-size: clamp(13px, 2.75vw, 28px);
+  line-height: 1.15;
+  color: var(--ink-crt);
+  text-align: center;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 1px rgba(26, 61, 78, 0.28);
+  padding: 0 2px;
+  user-select: none;
+}
+
+.movie-pie-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  max-height: 152px;
+}
+
+.movie-pie-svg {
+  height: 94%;
+  width: auto;
+  max-width: 100%;
+  max-height: 148px;
+  filter: drop-shadow(0 1px 1px rgba(10, 35, 42, 0.18));
+}
+
+/* Classic HK Movie Subtitle Strip */
+.movie-subtitle {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: clamp(6px, 1.5vw, 14px);
+  z-index: 5;
+  text-align: center;
+  font-family: var(--font-hk-sub);
+  font-weight: 700;
+  font-size: clamp(13px, 2.7vw, 27px);
+  line-height: 1.25;
+  color: #ffffff;
+  letter-spacing: 0.04em;
+  text-shadow:
+    -1.5px -1.5px 0 #000,
+     1.5px -1.5px 0 #000,
+    -1.5px  1.5px 0 #000,
+     1.5px  1.5px 0 #000,
+     0px    2px   3px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  padding: 0 6px;
+}
+
+.movie-subtitle[hidden] {
+  display: none !important;
+}
+
+/* No Card Detected Retro CRT State */
+.crt-empty {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  gap: 14px;
+  color: var(--ink-crt);
+}
+
+.crt-empty h2 {
+  margin: 0;
+  font-family: var(--font-movie-serif);
+  font-size: clamp(20px, 4.2vw, 34px);
+  letter-spacing: 0.04em;
+}
+
+.crt-empty p {
+  margin: 0;
+  font-family: var(--font-movie-serif);
+  font-size: clamp(13px, 2.3vw, 18px);
+  max-width: 420px;
+  line-height: 1.45;
+}
+
+.crt-empty .btn-crt {
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 4px;
+  border: 2px solid var(--ink-crt);
+  background: var(--pie-blue);
+  color: var(--pixel-yellow);
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+/* External Hardware Control Dock (outside the authentic cyan screen) */
+.control-dock {
+  width: 100%;
+  max-width: 920px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+}
+
+.dock-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.dock-btn {
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: 5px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel-alt);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.dock-btn:hover {
+  border-color: var(--cyan-crt);
+}
+
+.dock-btn--primary {
+  border-color: var(--cyan-crt);
+  color: var(--cyan-crt);
+  background: rgba(111, 211, 221, 0.1);
+}
+
+.dock-btn.is-on {
+  border-color: var(--pixel-yellow);
+  color: var(--pixel-yellow);
+  background: rgba(221, 208, 104, 0.1);
+}
+
+.dock-chip {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  background: #0d131a;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dock-chip.is-active {
+  border-color: var(--cyan-crt);
+  color: var(--cyan-crt);
+  background: rgba(111, 211, 221, 0.12);
+}
+
+/* Mobile portrait tuning so all 3 movie rows fit comfortably without horizontal scroll */
+@media (max-width: 520px) {
+  .crt-screen {
+    aspect-ratio: 3 / 3.6;
+    min-height: 410px;
+  }
+
+  .movie-row {
+    grid-template-columns: 62px 1fr 70px;
+    gap: 6px;
+  }
+
+  .movie-rows {
+    padding: 8px 8px 34px;
+  }
+
+  .control-dock {
+    justify-content: center;
+  }
+}

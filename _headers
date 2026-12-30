@@ -1,0 +1,17 @@
+/model/*
+  Cache-Control: public, max-age=604800, immutable
+
+/vendor/ort/*
+  Cache-Control: public, max-age=2592000, immutable
+
+/vendor/ort/*.wasm
+  Content-Type: application/wasm
+
+/vendor/ort/*.mjs
+  Content-Type: application/javascript; charset=utf-8
+
+/sw.js
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache

@@ -1,0 +1,155 @@
+[
+  {
+    "id": "peek-corner",
+    "label": "Peeking Corner (A♠)",
+    "category": "peeking",
+    "src": "./samples/sample-peek-corner.jpg",
+    "expectedCard": "AS",
+    "source": "Bundled movie homage (felt + occluding sleeve)",
+    "license": "Project asset"
+  },
+  {
+    "id": "ace-spades",
+    "label": "A♠ Full Card",
+    "category": "studio",
+    "src": "./samples/sample-ace-spades.jpg",
+    "expectedCard": "AS",
+    "source": "Bundled felt studio composite",
+    "license": "Project asset"
+  },
+  {
+    "id": "king-hearts",
+    "label": "K♥ Full Card",
+    "category": "studio",
+    "src": "./samples/sample-king-hearts.jpg",
+    "expectedCard": "KH",
+    "source": "Bundled felt studio composite",
+    "license": "Project asset"
+  },
+  {
+    "id": "web-01",
+    "label": "Real Web: AS (4 cards)",
+    "category": "real-web",
+    "src": "./samples/real/web-01-as.jpg",
+    "expectedCard": "AS",
+    "detectedAll": [
+      "AS:0.88",
+      "AC:0.88",
+      "AD:0.86",
+      "AH:0.73"
+    ],
+    "source": "Wikimedia Commons — Ace playing cards.jpg",
+    "author": "Enoch Lau",
+    "license": "CC BY-SA 3.0"
+  },
+  {
+    "id": "web-02",
+    "label": "Real Web: QS (4 cards)",
+    "category": "real-web",
+    "src": "./samples/real/web-02-qs.jpg",
+    "expectedCard": "QS",
+    "detectedAll": [
+      "QS:0.92",
+      "QD:0.85",
+      "QC:0.74",
+      "QH:0.65"
+    ],
+    "source": "Wikimedia Commons — Queen playing cards.jpg",
+    "author": "Enoch Lau",
+    "license": "CC BY-SA 3.0"
+  },
+  {
+    "id": "web-03",
+    "label": "Real Web: KD (5 cards)",
+    "category": "real-web",
+    "src": "./samples/real/web-03-kd.jpg",
+    "expectedCard": "KD",
+    "detectedAll": [
+      "KD:0.91",
+      "KC:0.91",
+      "KS:0.86",
+      "KH:0.33",
+      "JH:0.29"
+    ],
+    "source": "Wikimedia Commons — King playing cards.jpg",
+    "author": "Enoch Lau",
+    "license": "CC BY-SA 3.0"
+  },
+  {
+    "id": "web-04",
+    "label": "Real Web: 7D (4 cards)",
+    "category": "real-web",
+    "src": "./samples/real/web-04-7d.jpg",
+    "expectedCard": "7D",
+    "detectedAll": [
+      "7D:0.88",
+      "7H:0.88",
+      "7S:0.88",
+      "7C:0.86"
+    ],
+    "source": "Wikimedia Commons — 7 playing cards.jpg",
+    "author": "Enoch Lau",
+    "license": "CC BY-SA 3.0"
+  },
+  {
+    "id": "web-05",
+    "label": "Real Web: 10D (4 cards)",
+    "category": "real-web",
+    "src": "./samples/real/web-05-10s.jpg",
+    "expectedCard": "10D",
+    "detectedAll": [
+      "10D:0.89",
+      "10S:0.87",
+      "10C:0.84",
+      "10H:0.83"
+    ],
+    "source": "Wikimedia Commons — 10 playing cards.jpg",
+    "author": "Enoch Lau",
+    "license": "CC BY-SA 3.0"
+  },
+  {
+    "id": "web-06",
+    "label": "Real Web: AD",
+    "category": "real-web",
+    "src": "./samples/real/web-06-ad.jpg",
+    "expectedCard": "AD",
+    "detectedAll": [
+      "AD:0.31"
+    ],
+    "source": "Wikimedia Commons — Ace-Ass.JPG",
+    "author": "Edroeh",
+    "license": "CC BY-SA 3.0"
+  },
+  {
+    "id": "web-07",
+    "label": "Real Web: 4S (4 cards)",
+    "category": "real-web",
+    "src": "./samples/real/web-07-4s.jpg",
+    "expectedCard": "4S",
+    "detectedAll": [
+      "4S:0.90",
+      "4D:0.87",
+      "4H:0.66",
+      "4C:0.48"
+    ],
+    "source": "Wikimedia Commons — 4 playing cards.jpg",
+    "author": "Enoch Lau",
+    "license": "CC BY-SA 3.0"
+  },
+  {
+    "id": "web-08",
+    "label": "Real Web: JS (4 cards)",
+    "category": "real-web",
+    "src": "./samples/real/web-08-js.jpg",
+    "expectedCard": "JS",
+    "detectedAll": [
+      "JS:0.90",
+      "JD:0.88",
+      "JH:0.85",
+      "JC:0.45"
+    ],
+    "source": "Wikimedia Commons — Jack playing cards.jpg",
+    "author": "Enoch Lau",
+    "license": "CC BY-SA 3.0"
+  }
+]

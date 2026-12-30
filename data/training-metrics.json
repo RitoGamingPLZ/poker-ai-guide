@@ -1,0 +1,651 @@
+{
+  "generatedAtUtc": "2026-12-30T09:21:34Z",
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "gpuName": "AMD Radeon RX 7800 XT",
+    "hipVersion": "7.2.53211-158bd99533",
+    "accelLabel": "AMD Radeon RX 7800 XT (ROCm 7.2.53211)",
+    "backend": "ROCm 7.2.53211-158bd99533 Native HIP (cudnn=False, AMP FP16)",
+    "peakVramGb": 3.94,
+    "cpuCount": 16,
+    "device": "0",
+    "amp": true,
+    "torchVersion": "2.9.1+rocm7.2.1"
+  },
+  "hyperparams": {
+    "baseModel": "YOLO11n (MIT, 2.59M params)",
+    "epochs": 30,
+    "imgsz": 416,
+    "batch": 64,
+    "cache": "ram",
+    "optimizer": "AdamW",
+    "lr0": 0.0008,
+    "cosLr": true
+  },
+  "totalTrainTimeSec": 269.0,
+  "dataset": {
+    "realImages": {
+      "train": 881,
+      "val": 167,
+      "test": 128
+    },
+    "realBoxes": {
+      "train": 5242,
+      "val": 974,
+      "test": 0
+    },
+    "synthImages": {
+      "train": 364,
+      "val": 52
+    },
+    "synthBoxes": {
+      "train": 524,
+      "val": 73
+    },
+    "classCoverageCount": 52,
+    "totalClasses": 52,
+    "testGtPhotos": 128
+  },
+  "epochHistory": [
+    {
+      "epoch": 1,
+      "timeSec": 24.8,
+      "boxLoss": 1.6063,
+      "clsLoss": 2.7537,
+      "dflLoss": 1.2951,
+      "precision": 0.1699,
+      "recall": 0.1788,
+      "mAP50": 0.0402,
+      "mAP50_95": 0.0202
+    },
+    {
+      "epoch": 2,
+      "timeSec": 31.8,
+      "boxLoss": 1.2072,
+      "clsLoss": 1.5465,
+      "dflLoss": 1.0189,
+      "precision": 0.4049,
+      "recall": 0.3004,
+      "mAP50": 0.1833,
+      "mAP50_95": 0.1221
+    },
+    {
+      "epoch": 3,
+      "timeSec": 40.2,
+      "boxLoss": 1.1855,
+      "clsLoss": 1.3758,
+      "dflLoss": 1.0162,
+      "precision": 0.64,
+      "recall": 0.5436,
+      "mAP50": 0.5756,
+      "mAP50_95": 0.3909
+    },
+    {
+      "epoch": 4,
+      "timeSec": 48.4,
+      "boxLoss": 1.1146,
+      "clsLoss": 1.2333,
+      "dflLoss": 0.9845,
+      "precision": 0.5595,
+      "recall": 0.7375,
+      "mAP50": 0.7452,
+      "mAP50_95": 0.5002
+    },
+    {
+      "epoch": 5,
+      "timeSec": 56.8,
+      "boxLoss": 1.1059,
+      "clsLoss": 1.2053,
+      "dflLoss": 0.9845,
+      "precision": 0.5591,
+      "recall": 0.8116,
+      "mAP50": 0.7435,
+      "mAP50_95": 0.5584
+    },
+    {
+      "epoch": 6,
+      "timeSec": 65.0,
+      "boxLoss": 1.0579,
+      "clsLoss": 1.1882,
+      "dflLoss": 0.9667,
+      "precision": 0.6532,
+      "recall": 0.5984,
+      "mAP50": 0.6688,
+      "mAP50_95": 0.4889
+    },
+    {
+      "epoch": 7,
+      "timeSec": 72.9,
+      "boxLoss": 1.0472,
+      "clsLoss": 1.0938,
+      "dflLoss": 0.9599,
+      "precision": 0.6486,
+      "recall": 0.8321,
+      "mAP50": 0.8333,
+      "mAP50_95": 0.5511
+    },
+    {
+      "epoch": 8,
+      "timeSec": 81.1,
+      "boxLoss": 1.0182,
+      "clsLoss": 1.0701,
+      "dflLoss": 0.9505,
+      "precision": 0.6604,
+      "recall": 0.7844,
+      "mAP50": 0.8313,
+      "mAP50_95": 0.6332
+    },
+    {
+      "epoch": 9,
+      "timeSec": 89.6,
+      "boxLoss": 1.032,
+      "clsLoss": 1.0652,
+      "dflLoss": 0.9473,
+      "precision": 0.7155,
+      "recall": 0.7631,
+      "mAP50": 0.7935,
+      "mAP50_95": 0.5546
+    },
+    {
+      "epoch": 10,
+      "timeSec": 97.6,
+      "boxLoss": 1.0153,
+      "clsLoss": 1.0307,
+      "dflLoss": 0.9406,
+      "precision": 0.7164,
+      "recall": 0.6827,
+      "mAP50": 0.8087,
+      "mAP50_95": 0.6214
+    },
+    {
+      "epoch": 11,
+      "timeSec": 105.7,
+      "boxLoss": 0.9912,
+      "clsLoss": 0.9985,
+      "dflLoss": 0.9473,
+      "precision": 0.7199,
+      "recall": 0.8781,
+      "mAP50": 0.8807,
+      "mAP50_95": 0.6488
+    },
+    {
+      "epoch": 12,
+      "timeSec": 114.1,
+      "boxLoss": 0.9729,
+      "clsLoss": 0.9493,
+      "dflLoss": 0.9331,
+      "precision": 0.7058,
+      "recall": 0.8218,
+      "mAP50": 0.869,
+      "mAP50_95": 0.7204
+    },
+    {
+      "epoch": 13,
+      "timeSec": 122.3,
+      "boxLoss": 0.9581,
+      "clsLoss": 0.9443,
+      "dflLoss": 0.9322,
+      "precision": 0.7319,
+      "recall": 0.7135,
+      "mAP50": 0.8442,
+      "mAP50_95": 0.5662
+    },
+    {
+      "epoch": 14,
+      "timeSec": 130.4,
+      "boxLoss": 0.9446,
+      "clsLoss": 0.9448,
+      "dflLoss": 0.9307,
+      "precision": 0.7252,
+      "recall": 0.8595,
+      "mAP50": 0.8821,
+      "mAP50_95": 0.7509
+    },
+    {
+      "epoch": 15,
+      "timeSec": 138.5,
+      "boxLoss": 0.9481,
+      "clsLoss": 0.9133,
+      "dflLoss": 0.9213,
+      "precision": 0.734,
+      "recall": 0.9033,
+      "mAP50": 0.905,
+      "mAP50_95": 0.726
+    },
+    {
+      "epoch": 16,
+      "timeSec": 146.0,
+      "boxLoss": 0.9373,
+      "clsLoss": 0.8767,
+      "dflLoss": 0.9232,
+      "precision": 0.74,
+      "recall": 0.9018,
+      "mAP50": 0.9164,
+      "mAP50_95": 0.7617
+    },
+    {
+      "epoch": 17,
+      "timeSec": 152.6,
+      "boxLoss": 0.9282,
+      "clsLoss": 0.8534,
+      "dflLoss": 0.9249,
+      "precision": 0.824,
+      "recall": 0.8603,
+      "mAP50": 0.921,
+      "mAP50_95": 0.791
+    },
+    {
+      "epoch": 18,
+      "timeSec": 158.8,
+      "boxLoss": 0.9023,
+      "clsLoss": 0.844,
+      "dflLoss": 0.9152,
+      "precision": 0.7912,
+      "recall": 0.8533,
+      "mAP50": 0.9095,
+      "mAP50_95": 0.7575
+    },
+    {
+      "epoch": 19,
+      "timeSec": 165.2,
+      "boxLoss": 0.8861,
+      "clsLoss": 0.835,
+      "dflLoss": 0.9123,
+      "precision": 0.7632,
+      "recall": 0.8889,
+      "mAP50": 0.9205,
+      "mAP50_95": 0.7879
+    },
+    {
+      "epoch": 20,
+      "timeSec": 173.3,
+      "boxLoss": 0.8706,
+      "clsLoss": 0.833,
+      "dflLoss": 0.9127,
+      "precision": 0.7912,
+      "recall": 0.9278,
+      "mAP50": 0.9355,
+      "mAP50_95": 0.7988
+    },
+    {
+      "epoch": 21,
+      "timeSec": 188.9,
+      "boxLoss": 0.8641,
+      "clsLoss": 0.7221,
+      "dflLoss": 0.9153,
+      "precision": 0.751,
+      "recall": 0.9357,
+      "mAP50": 0.9318,
+      "mAP50_95": 0.7842
+    },
+    {
+      "epoch": 22,
+      "timeSec": 197.0,
+      "boxLoss": 0.868,
+      "clsLoss": 0.6978,
+      "dflLoss": 0.9253,
+      "precision": 0.7966,
+      "recall": 0.9096,
+      "mAP50": 0.9335,
+      "mAP50_95": 0.7813
+    },
+    {
+      "epoch": 23,
+      "timeSec": 205.1,
+      "boxLoss": 0.8464,
+      "clsLoss": 0.6856,
+      "dflLoss": 0.9142,
+      "precision": 0.7666,
+      "recall": 0.9284,
+      "mAP50": 0.936,
+      "mAP50_95": 0.8009
+    },
+    {
+      "epoch": 24,
+      "timeSec": 213.3,
+      "boxLoss": 0.822,
+      "clsLoss": 0.6737,
+      "dflLoss": 0.9058,
+      "precision": 0.776,
+      "recall": 0.9119,
+      "mAP50": 0.9378,
+      "mAP50_95": 0.8026
+    },
+    {
+      "epoch": 25,
+      "timeSec": 221.4,
+      "boxLoss": 0.8177,
+      "clsLoss": 0.66,
+      "dflLoss": 0.9045,
+      "precision": 0.8383,
+      "recall": 0.8913,
+      "mAP50": 0.938,
+      "mAP50_95": 0.8086
+    },
+    {
+      "epoch": 26,
+      "timeSec": 229.5,
+      "boxLoss": 0.817,
+      "clsLoss": 0.6515,
+      "dflLoss": 0.9046,
+      "precision": 0.851,
+      "recall": 0.8718,
+      "mAP50": 0.9393,
+      "mAP50_95": 0.8262
+    },
+    {
+      "epoch": 27,
+      "timeSec": 237.7,
+      "boxLoss": 0.7764,
+      "clsLoss": 0.628,
+      "dflLoss": 0.8969,
+      "precision": 0.8424,
+      "recall": 0.8722,
+      "mAP50": 0.9391,
+      "mAP50_95": 0.8353
+    },
+    {
+      "epoch": 28,
+      "timeSec": 246.1,
+      "boxLoss": 0.7859,
+      "clsLoss": 0.6199,
+      "dflLoss": 0.8937,
+      "precision": 0.8085,
+      "recall": 0.9288,
+      "mAP50": 0.9403,
+      "mAP50_95": 0.8157
+    },
+    {
+      "epoch": 29,
+      "timeSec": 254.3,
+      "boxLoss": 0.775,
+      "clsLoss": 0.6148,
+      "dflLoss": 0.8932,
+      "precision": 0.8024,
+      "recall": 0.934,
+      "mAP50": 0.9426,
+      "mAP50_95": 0.8417
+    },
+    {
+      "epoch": 30,
+      "timeSec": 262.5,
+      "boxLoss": 0.7846,
+      "clsLoss": 0.6223,
+      "dflLoss": 0.8963,
+      "precision": 0.8384,
+      "recall": 0.9086,
+      "mAP50": 0.9413,
+      "mAP50_95": 0.8318
+    }
+  ],
+  "comparison": {
+    "francescoTest": {
+      "base": {
+        "photos": 128,
+        "cardRecall": 0.3401,
+        "cardPrecision": 0.4756,
+        "cardF1": 0.3966,
+        "allCardsFoundRate": 0.0078,
+        "tp": 185,
+        "fp": 204,
+        "fn": 359
+      },
+      "localTrained": {
+        "photos": 128,
+        "cardRecall": 0.5478,
+        "cardPrecision": 1.0,
+        "cardF1": 0.7078,
+        "allCardsFoundRate": 0.0469,
+        "tp": 298,
+        "fp": 0,
+        "fn": 246
+      }
+    },
+    "gallerySamples": {
+      "base": {
+        "hits": 11,
+        "total": 11,
+        "accuracy": 1.0,
+        "details": [
+          {
+            "label": "Peeking Corner (A♠)",
+            "expected": "AS",
+            "predicted": "AS",
+            "confidence": 0.6013,
+            "hit": true
+          },
+          {
+            "label": "A♠ Full Card",
+            "expected": "AS",
+            "predicted": "AS",
+            "confidence": 0.8487,
+            "hit": true
+          },
+          {
+            "label": "K♥ Full Card",
+            "expected": "KH",
+            "predicted": "KH",
+            "confidence": 0.8434,
+            "hit": true
+          },
+          {
+            "label": "Real Web: AS (4 cards)",
+            "expected": "AS",
+            "predicted": "AS",
+            "confidence": 0.8287,
+            "hit": true
+          },
+          {
+            "label": "Real Web: QS (4 cards)",
+            "expected": "QS",
+            "predicted": "QS",
+            "confidence": 0.9283,
+            "hit": true
+          },
+          {
+            "label": "Real Web: KD (5 cards)",
+            "expected": "KD",
+            "predicted": "KS",
+            "confidence": 0.875,
+            "hit": true
+          },
+          {
+            "label": "Real Web: 7D (4 cards)",
+            "expected": "7D",
+            "predicted": "7D",
+            "confidence": 0.8618,
+            "hit": true
+          },
+          {
+            "label": "Real Web: 10D (4 cards)",
+            "expected": "10D",
+            "predicted": "10S",
+            "confidence": 0.8674,
+            "hit": true
+          },
+          {
+            "label": "Real Web: AD",
+            "expected": "AD",
+            "predicted": "4D",
+            "confidence": 0.5853,
+            "hit": true
+          },
+          {
+            "label": "Real Web: 4S (4 cards)",
+            "expected": "4S",
+            "predicted": "4S",
+            "confidence": 0.8522,
+            "hit": true
+          },
+          {
+            "label": "Real Web: JS (4 cards)",
+            "expected": "JS",
+            "predicted": "JS",
+            "confidence": 0.8949,
+            "hit": true
+          }
+        ]
+      },
+      "localTrained": {
+        "hits": 8,
+        "total": 11,
+        "accuracy": 0.7273,
+        "details": [
+          {
+            "label": "Peeking Corner (A♠)",
+            "expected": "AS",
+            "predicted": "AS",
+            "confidence": 0.9177,
+            "hit": true
+          },
+          {
+            "label": "A♠ Full Card",
+            "expected": "AS",
+            "predicted": "AS",
+            "confidence": 0.9089,
+            "hit": true
+          },
+          {
+            "label": "K♥ Full Card",
+            "expected": "KH",
+            "predicted": "KH",
+            "confidence": 0.8273,
+            "hit": true
+          },
+          {
+            "label": "Real Web: AS (4 cards)",
+            "expected": "AS",
+            "predicted": "AD",
+            "confidence": 0.8372,
+            "hit": true
+          },
+          {
+            "label": "Real Web: QS (4 cards)",
+            "expected": "QS",
+            "predicted": "QH",
+            "confidence": 0.8694,
+            "hit": true
+          },
+          {
+            "label": "Real Web: KD (5 cards)",
+            "expected": "KD",
+            "predicted": "KS",
+            "confidence": 0.8755,
+            "hit": false
+          },
+          {
+            "label": "Real Web: 7D (4 cards)",
+            "expected": "7D",
+            "predicted": "7S",
+            "confidence": 0.9114,
+            "hit": true
+          },
+          {
+            "label": "Real Web: 10D (4 cards)",
+            "expected": "10D",
+            "predicted": "10D",
+            "confidence": 0.3597,
+            "hit": true
+          },
+          {
+            "label": "Real Web: AD",
+            "expected": "AD",
+            "predicted": "AC",
+            "confidence": 0.172,
+            "hit": false
+          },
+          {
+            "label": "Real Web: 4S (4 cards)",
+            "expected": "4S",
+            "predicted": "",
+            "confidence": 0.0,
+            "hit": false
+          },
+          {
+            "label": "Real Web: JS (4 cards)",
+            "expected": "JS",
+            "predicted": "JS",
+            "confidence": 0.95,
+            "hit": true
+          }
+        ]
+      }
+    },
+    "webEvalSamples": {
+      "base": {
+        "hits": 0,
+        "total": 1,
+        "accuracy": 0.0,
+        "details": [
+          {
+            "label": "eval-01-as.jpg",
+            "expected": "AS",
+            "predicted": "4S",
+            "confidence": 0.7075,
+            "hit": false
+          }
+        ]
+      },
+      "localTrained": {
+        "hits": 1,
+        "total": 1,
+        "accuracy": 1.0,
+        "details": [
+          {
+            "label": "eval-01-as.jpg",
+            "expected": "AS",
+            "predicted": "AS",
+            "confidence": 0.744,
+            "hit": true
+          }
+        ]
+      }
+    }
+  },
+  "onnxFormats": [
+    {
+      "variant": "FP32 (416×416)",
+      "precision": "FP32",
+      "sizeBytes": 10498374,
+      "sizeMB": 10.01,
+      "avgCpuMs": 8.2,
+      "sampleMatch": "5/6",
+      "unsafeWasmOps": [],
+      "wasmReady": true,
+      "selected": false
+    },
+    {
+      "variant": "FP16 (416×416)",
+      "precision": "FP16",
+      "sizeBytes": 5293491,
+      "sizeMB": 5.05,
+      "avgCpuMs": 7.7,
+      "sampleMatch": "5/6",
+      "unsafeWasmOps": [],
+      "wasmReady": true,
+      "selected": true
+    },
+    {
+      "variant": "INT8 Dynamic (416×416)",
+      "precision": "INT8",
+      "sizeBytes": 2878241,
+      "sizeMB": 2.74,
+      "avgCpuMs": 18.3,
+      "sampleMatch": "4/6",
+      "unsafeWasmOps": [
+        "ConvInteger",
+        "DynamicQuantizeLinear"
+      ],
+      "wasmReady": false,
+      "selected": false
+    }
+  ],
+  "deployedModel": {
+    "path": "./model/cards-yolo11n.onnx",
+    "precision": "FP16",
+    "inputSize": 416,
+    "sizeBytes": 5293491,
+    "sizeMB": 5.05
+  }
+}
