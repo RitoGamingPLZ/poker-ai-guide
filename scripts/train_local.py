@@ -19,10 +19,10 @@ from pathlib import Path
 from poker_paths import DATA_ROOT
 
 TEMP_ROOT = DATA_ROOT / "poker-training"
-BASE_PT = TEMP_ROOT / "base_yolo11n.pt"
-DATASET_YAML = TEMP_ROOT / "yolo_dataset" / "dataset.yaml"
+BASE_PT = Path(os.environ.get("POKER_WEIGHTS") or TEMP_ROOT / "base_yolo11n.pt")
+DATASET_YAML = Path(os.environ.get("POKER_DATA") or TEMP_ROOT / "yolo_dataset" / "dataset.yaml")
 RUNS_DIR = TEMP_ROOT / "runs"
-RUN_NAME = "local_cards"
+RUN_NAME = os.environ.get("POKER_RUN", "local_cards")
 
 
 def disable_miopen_if_win_rocm(torch_mod):
@@ -98,12 +98,12 @@ def main():
             exist_ok=True,
             pretrained=True,
             optimizer="AdamW",
-            lr0=0.0008,
+            lr0=float(os.environ.get("POKER_LR0", "0.0008")),
             lrf=0.05,
             cos_lr=True,
             warmup_epochs=1.5,
             weight_decay=0.0005,
-            degrees=15.0,
+            degrees=float(os.environ.get("POKER_DEGREES", "15")),
             fliplr=0.0,  # a mirrored rank or suit is not a real card
             scale=0.45,
             hsv_h=0.015,
@@ -111,7 +111,8 @@ def main():
             hsv_v=0.4,
             erasing=0.25,
             mosaic=0.8,
-            patience=15,
+            patience=int(os.environ.get("POKER_PATIENCE", "15")),  # stop before it over-fits
+            save_period=int(os.environ.get("POKER_SAVE_PERIOD", "-1")),
             plots=False,
             verbose=True,
             seed=42,
@@ -179,7 +180,7 @@ def main():
             "batch": batch,
             "cache": str(cache_arg),
             "optimizer": "AdamW",
-            "lr0": 0.0008,
+            "lr0": float(os.environ.get("POKER_LR0", "0.0008")),
             "cosLr": True,
         },
         "totalTimeSec": elapsed_sec,

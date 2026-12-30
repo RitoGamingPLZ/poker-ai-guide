@@ -1,0 +1,752 @@
+[
+ {
+  "file": "00aa853f4d.jpg",
+  "split": "dev",
+  "cards": [
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/55023258534_14cc47dc9d_b.jpg",
+  "page": "https://www.flickr.com/photos/28358193@N07/55023258534/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "051770de12.jpg",
+  "split": "test",
+  "cards": [
+   "AC",
+   "AD",
+   "AH",
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/51078732561_64b23c4899_b.jpg",
+  "page": "https://www.flickr.com/photos/bradverts/51078732561/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "0a2242bb6a.jpg",
+  "split": "dev",
+  "cards": [
+   "10H",
+   "AH",
+   "JH",
+   "KH",
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/55094283084_87db803231_b.jpg",
+  "page": "https://www.flickr.com/photos/19779889@N00/55094283084/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "0d9dab88cf.jpg",
+  "split": "test",
+  "cards": [
+   "2S",
+   "3S",
+   "4S",
+   "5S",
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/55679904407_dfeb31847b_b.jpg",
+  "page": "https://www.flickr.com/photos/128615039@N03/55679904407/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "10a83ca1c9.jpg",
+  "split": "dev",
+  "cards": [
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/4552/38361438321_674d5ab64f_b.jpg",
+  "page": "https://www.flickr.com/photos/joeyz51/38361438321/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "123ce7cb14.jpg",
+  "split": "test",
+  "cards": [
+   "AC",
+   "AD",
+   "AH",
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/52617096648_0f61f494b9_b.jpg",
+  "page": "https://www.flickr.com/photos/monkeyc/52617096648/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "16b1eb46e2.jpg",
+  "split": "dev",
+  "cards": [
+   "AC",
+   "AD"
+  ],
+  "url": "https://live.staticflickr.com/65535/50699157586_bb2e47ce95_b.jpg",
+  "page": "https://www.flickr.com/photos/191426284@N08/50699157586/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "16d1bdbea5.jpg",
+  "split": "test",
+  "cards": [
+   "AH",
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/51040095667_b2988e6dce_b.jpg",
+  "page": "https://www.flickr.com/photos/melbaczuk/51040095667/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "2573365602.jpg",
+  "split": "dev",
+  "cards": [
+   "QD"
+  ],
+  "url": "https://live.staticflickr.com/65535/55581011333_09d6a33208_b.jpg",
+  "page": "https://www.flickr.com/photos/146963647@N08/55581011333/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "2763ba2da0.jpg",
+  "split": "test",
+  "cards": [
+   "10H",
+   "AH",
+   "JH",
+   "KH",
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/54616578720_ffbc2a1fa2_b.jpg",
+  "page": "https://www.flickr.com/photos/eirena/54616578720/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "29c771d8c6.jpg",
+  "split": "dev",
+  "cards": [
+   "AH",
+   "AS",
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/54182649865_8425b95776_b.jpg",
+  "page": "https://www.flickr.com/photos/kevinkemmerer/54182649865/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "2dc89b1f9b.jpg",
+  "split": "test",
+  "cards": [
+   "9H",
+   "AH",
+   "JH",
+   "KH",
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/55523495313_b6ff13f01f_b.jpg",
+  "page": "https://www.flickr.com/photos/egn25/55523495313/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "35f9fa953d.jpg",
+  "split": "dev",
+  "cards": [
+   "AC",
+   "AD",
+   "AH",
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/50983821837_f438b6c1d6_b.jpg",
+  "page": "https://www.flickr.com/photos/dionepsoc/50983821837/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "377ec095bf.jpg",
+  "split": "test",
+  "cards": [
+   "AC",
+   "AD",
+   "AH",
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/54748966660_fd8e5d80ff_b.jpg",
+  "page": "https://www.flickr.com/photos/203433188@N06/54748966660/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "3ce8505764.jpg",
+  "split": "dev",
+  "cards": [
+   "10D",
+   "AD",
+   "JD",
+   "KD",
+   "QD"
+  ],
+  "url": "https://live.staticflickr.com/65535/53804178787_fd16580cf8_b.jpg",
+  "page": "https://www.flickr.com/photos/19779889@N00/53804178787/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "43e7e52b87.jpg",
+  "split": "test",
+  "cards": [
+   "10H",
+   "AH",
+   "JH",
+   "KH",
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/51291589409_58c6ac6a9d_b.jpg",
+  "page": "https://www.flickr.com/photos/87303919@N08/51291589409/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "47da75312a.jpg",
+  "split": "dev",
+  "cards": [
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/54091737174_ba5b39599c_b.jpg",
+  "page": "https://www.flickr.com/photos/djbdjb/54091737174/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "4c1154fcec.jpg",
+  "split": "test",
+  "cards": [
+   "KH"
+  ],
+  "url": "https://live.staticflickr.com/4618/39927360101_a4168833b3_b.jpg",
+  "page": "https://www.flickr.com/photos/30711218@N00/39927360101/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "4e484f9810.jpg",
+  "split": "dev",
+  "cards": [
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/51061409663_1baba18956_b.jpg",
+  "page": "https://www.flickr.com/photos/dullhunk/51061409663/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "5016a1245c.jpg",
+  "split": "test",
+  "cards": [
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/49349000646_8ebcfb2496_b.jpg",
+  "page": "https://www.flickr.com/photos/91840100@N07/49349000646/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "50dd1b1c5d.jpg",
+  "split": "dev",
+  "cards": [
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/55681074254_9eaab320a9_b.jpg",
+  "page": "https://www.flickr.com/photos/128615039@N03/55681074254/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "530a2027cb.jpg",
+  "split": "test",
+  "cards": [
+   "3C",
+   "5C",
+   "6C",
+   "7C"
+  ],
+  "url": "https://live.staticflickr.com/65535/55716142414_f77ac55512_b.jpg",
+  "page": "https://www.flickr.com/photos/oleksandr_k/55716142414/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "59a1efa7e5.jpg",
+  "split": "dev",
+  "cards": [
+   "4C",
+   "4H",
+   "8S",
+   "9S"
+  ],
+  "url": "https://live.staticflickr.com/65535/55705113218_f992f593cc_b.jpg",
+  "page": "https://www.flickr.com/photos/bubbahop/55705113218/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "5e99dfa99f.jpg",
+  "split": "test",
+  "cards": [
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/55683719836_2b50684449_b.jpg",
+  "page": "https://www.flickr.com/photos/128615039@N03/55683719836/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "63607c0235.jpg",
+  "split": "dev",
+  "cards": [
+   "10H",
+   "AH",
+   "JH",
+   "KH",
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/55094407674_758b005d1c_b.jpg",
+  "page": "https://www.flickr.com/photos/djbdjb/55094407674/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "6ec366bf58.jpg",
+  "split": "test",
+  "cards": [
+   "10H",
+   "AH",
+   "JH",
+   "KH",
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/49562257177_d86cbb7b7d_b.jpg",
+  "page": "https://www.flickr.com/photos/ftmeade/49562257177/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "74cd7018ec.jpg",
+  "split": "dev",
+  "cards": [
+   "KH"
+  ],
+  "url": "https://live.staticflickr.com/6134/6037830529_430d498017_b.jpg",
+  "page": "https://www.flickr.com/photos/52746562@N00/6037830529/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "7574e6087d.jpg",
+  "split": "test",
+  "cards": [
+   "10H",
+   "AH",
+   "JH",
+   "KH",
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/55526402855_6355fd1510_b.jpg",
+  "page": "https://www.flickr.com/photos/19779889@N00/55526402855/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "77b7443cad.jpg",
+  "split": "dev",
+  "cards": [
+   "10H",
+   "AH",
+   "JH",
+   "KH",
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/53805538892_c666d24557_b.jpg",
+  "page": "https://www.flickr.com/photos/152322916@N08/53805538892/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "7a2932cf03.jpg",
+  "split": "test",
+  "cards": [
+   "KH"
+  ],
+  "url": "https://live.staticflickr.com/4852/31721309327_6429c97e91_b.jpg",
+  "page": "https://www.flickr.com/photos/ricko19/31721309327/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "7d3cf42e5c.jpg",
+  "split": "dev",
+  "cards": [
+   "AH",
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/51108782754_4974ffe465_b.jpg",
+  "page": "https://www.flickr.com/photos/billythefishwebsites/51108782754/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "7e376ee805.jpg",
+  "split": "test",
+  "cards": [
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/55680910576_8282d830d2_b.jpg",
+  "page": "https://www.flickr.com/photos/128615039@N03/55680910576/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "8361fff25c.jpg",
+  "split": "dev",
+  "cards": [
+   "AC",
+   "AD",
+   "AH",
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/52711421339_c57906311c_b.jpg",
+  "page": "https://www.flickr.com/photos/paulastephens/52711421339/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "85985ac6c4.jpg",
+  "split": "test",
+  "cards": [
+   "10C",
+   "3C",
+   "3D",
+   "4S",
+   "8D",
+   "9C",
+   "9H"
+  ],
+  "url": "https://live.staticflickr.com/65535/54454043137_cfb89572f7_b.jpg",
+  "page": "https://www.flickr.com/photos/toddkeith533/54454043137/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "8742b7a5d3.jpg",
+  "split": "dev",
+  "cards": [
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/4245/35197908872_4736af357a_b.jpg",
+  "page": "https://www.flickr.com/photos/alistairbeavis/35197908872/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "876f93d045.jpg",
+  "split": "test",
+  "cards": [
+   "10H",
+   "AH",
+   "JH",
+   "KH",
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/55095157833_d4e152bfa3_b.jpg",
+  "page": "https://www.flickr.com/photos/el_ramon/55095157833/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "87a217ab4a.jpg",
+  "split": "dev",
+  "cards": [
+   "AC",
+   "AD",
+   "AH",
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/51109713727_c0e4c3017c_b.jpg",
+  "page": "https://www.flickr.com/photos/paulastephens/51109713727/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "8fa846f008.jpg",
+  "split": "test",
+  "cards": [
+   "AD"
+  ],
+  "url": "https://live.staticflickr.com/65535/52226030823_70f17b09ff_b.jpg",
+  "page": "https://www.flickr.com/photos/196093018@N03/52226030823/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "93e7ed6cd3.jpg",
+  "split": "dev",
+  "cards": [
+   "3D"
+  ],
+  "url": "https://live.staticflickr.com/65535/55125460968_8fa50108f5_b.jpg",
+  "page": "https://www.flickr.com/photos/thomashawk/55125460968/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "94061f3c65.jpg",
+  "split": "test",
+  "cards": [
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/7818/47181229602_23dec4891b_b.jpg",
+  "page": "https://www.flickr.com/photos/diffuse/47181229602/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "94fc542c9a.jpg",
+  "split": "dev",
+  "cards": [
+   "10H",
+   "10S",
+   "AS",
+   "JH",
+   "KH",
+   "QD"
+  ],
+  "url": "https://live.staticflickr.com/65535/55706753174_5e31c161f0_b.jpg",
+  "page": "https://www.flickr.com/photos/offthegrid/55706753174/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "99df37e458.jpg",
+  "split": "test",
+  "cards": [
+   "AC",
+   "AD",
+   "AH",
+   "AS",
+   "KS"
+  ],
+  "url": "https://live.staticflickr.com/65535/50901688238_d23a71fb54_b.jpg",
+  "page": "https://www.flickr.com/photos/7355469@N04/50901688238/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "9dcc08d040.jpg",
+  "split": "dev",
+  "cards": [
+   "KC",
+   "KD",
+   "KH",
+   "KS"
+  ],
+  "url": "https://live.staticflickr.com/5824/22091703372_a185d4daf0_b.jpg",
+  "page": "https://www.flickr.com/photos/jason_ogden/22091703372/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "9f13f2cf55.jpg",
+  "split": "test",
+  "cards": [
+   "KH"
+  ],
+  "url": "https://live.staticflickr.com/3911/32914006111_b968c94e58_b.jpg",
+  "page": "https://www.flickr.com/photos/132045052@N03/32914006111/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "a95f85a388.jpg",
+  "split": "dev",
+  "cards": [
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/55292883456_81c6bb95b3_b.jpg",
+  "page": "https://www.flickr.com/photos/guyclinch/55292883456/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "aa9f11345e.jpg",
+  "split": "test",
+  "cards": [
+   "AC",
+   "AD",
+   "AH",
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/51865291578_de58e124af_b.jpg",
+  "page": "https://www.flickr.com/photos/194727875@N05/51865291578/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "b3bd2619c6.jpg",
+  "split": "dev",
+  "cards": [
+   "JD",
+   "JS"
+  ],
+  "url": "https://live.staticflickr.com/65535/55616765855_995b399f8b_b.jpg",
+  "page": "https://www.flickr.com/photos/offthegrid/55616765855/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "ba789994ee.jpg",
+  "split": "test",
+  "cards": [
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/422/32162972920_626d03551e_b.jpg",
+  "page": "https://www.flickr.com/photos/ricko19/32162972920/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "c16aeb4bed.jpg",
+  "split": "dev",
+  "cards": [
+   "AC"
+  ],
+  "url": "https://live.staticflickr.com/65535/52226504670_5dbac42b75_b.jpg",
+  "page": "https://www.flickr.com/photos/196093018@N03/52226504670/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "c19d668409.jpg",
+  "split": "test",
+  "cards": [
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/495/31477516684_40756a7702_b.jpg",
+  "page": "https://www.flickr.com/photos/32393851@N05/31477516684/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "c6d79a38dc.jpg",
+  "split": "dev",
+  "cards": [
+   "KD",
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/55543613897_a0e9cac46b_b.jpg",
+  "page": "https://www.flickr.com/photos/mantoen/55543613897/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "c6ed45a01b.jpg",
+  "split": "test",
+  "cards": [
+   "JH",
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/55094930211_bb376a5ce1_b.jpg",
+  "page": "https://www.flickr.com/photos/4dreams/55094930211/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "ca34683801.jpg",
+  "split": "dev",
+  "cards": [
+   "KH"
+  ],
+  "url": "https://live.staticflickr.com/65535/52725376095_ca4e927d0d_b.jpg",
+  "page": "https://www.flickr.com/photos/182882235@N04/52725376095/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "cbc969866e.jpg",
+  "split": "test",
+  "cards": [
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/50343915486_cdca701c99_b.jpg",
+  "page": "https://www.flickr.com/photos/wiless/50343915486/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "d2a44e20b8.jpg",
+  "split": "dev",
+  "cards": [
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/52929799671_1676ce8974_b.jpg",
+  "page": "https://www.flickr.com/photos/194234181@N05/52929799671/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "e0ee0390cf.jpg",
+  "split": "test",
+  "cards": [
+   "AS"
+  ],
+  "url": "https://live.staticflickr.com/65535/55684117435_1fcf37107f_b.jpg",
+  "page": "https://www.flickr.com/photos/128615039@N03/55684117435/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "e1ef650182.jpg",
+  "split": "dev",
+  "cards": [
+   "10H",
+   "AH",
+   "JH",
+   "KH",
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/55092458984_a41ec821de_b.jpg",
+  "page": "https://www.flickr.com/photos/doodlebug8/55092458984/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "e5179dd2dc.jpg",
+  "split": "test",
+  "cards": [
+   "10H",
+   "AH",
+   "JH",
+   "KH",
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/4421/36986737641_cb13467b9c_b.jpg",
+  "page": "https://www.flickr.com/photos/ian_co_gardner/36986737641/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "ea07741876.jpg",
+  "split": "dev",
+  "cards": [
+   "10H",
+   "6H",
+   "7H",
+   "8H",
+   "AD",
+   "AH"
+  ],
+  "url": "https://live.staticflickr.com/65535/53291535161_9429ca0cfb_b.jpg",
+  "page": "https://www.flickr.com/photos/199404097@N08/53291535161/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "eb49067a2f.jpg",
+  "split": "test",
+  "cards": [
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/55513730845_69e65656c9_b.jpg",
+  "page": "https://www.flickr.com/photos/egn25/55513730845/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "eee1ddc67c.jpg",
+  "split": "dev",
+  "cards": [
+   "10H",
+   "AH",
+   "JH",
+   "KH",
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/55097597450_75c52b578e_b.jpg",
+  "page": "https://www.flickr.com/photos/timeinabox/55097597450/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "f396ca5479.jpg",
+  "split": "test",
+  "cards": [
+   "JS",
+   "KC",
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/55616488768_39fecc4f20_b.jpg",
+  "page": "https://www.flickr.com/photos/offthegrid/55616488768/",
+  "license": "Flickr public feed"
+ },
+ {
+  "file": "f93f85adb8.jpg",
+  "split": "dev",
+  "cards": [
+   "5D",
+   "6D",
+   "7D",
+   "AS",
+   "QH"
+  ],
+  "url": "https://live.staticflickr.com/65535/54511713541_15ef1e26f5_b.jpg",
+  "page": "https://www.flickr.com/photos/188097941@N07/54511713541/",
+  "license": "Flickr public feed"
+ }
+]

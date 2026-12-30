@@ -25,11 +25,11 @@ MODEL_DIR = WORK_DIR / "model"
 DATA_DIR = WORK_DIR / "data"
 SAMPLES_DIR = WORK_DIR / "samples"
 # Rename on every retrain: browsers cache the old file for a week
-MODEL_FILE = "cards-yolo11n-v2.ort"
+MODEL_FILE = "cards-yolo11n-v3.ort"
 ORT_CONFIG_FILE = WORK_DIR / "scripts" / "yolo11n-ort.config"
 TEMP_ROOT = DATA_ROOT / "poker-training"
 BASE_PT = TEMP_ROOT / "base_yolo11n.pt"
-TRAINED_PT = TEMP_ROOT / "runs" / "local_cards" / "weights" / "best.pt"
+TRAINED_PT = TEMP_ROOT / "runs" / os.environ.get("POKER_RUN", "large_cards") / "weights" / "best.pt"
 TEST_DIR = TEMP_ROOT / "yolo_dataset" / "images" / "test"
 WEB_EVAL_DIR = TEMP_ROOT / "web_eval"
 
@@ -309,7 +309,7 @@ def main():
         "gpuName": train_summary["hardware"].get("gpuName"),
         "hipVersion": train_summary["hardware"].get("hipVersion"),
         "baseSource": "shrimantasatpati/yolov11_playing_cards_detection (YOLO11n, MIT)",
-        "fineTuneDataset": "Francesco/poker-cards-cxcvz (teacher-verified corners) + synthetic peeking corners",
+        "fineTuneDataset": "Generated multi-deck scenes + Francesco/poker-cards-cxcvz + andy8744 and jaypradipshah playing card sets",
         "packedAtUtc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     (MODEL_DIR / "classes.json").write_text(json.dumps(meta_out, indent=2), encoding="utf-8")

@@ -152,3 +152,41 @@ Stock `onnxruntime-web@1.21.0` ships hundreds of unused operator kernels (`12.08
    ```
 3. **Version your `wasmPaths` folder:** `_headers` marks `/vendor/ort/*` as `immutable`. Placing the custom binary in `vendor/ort/min-v1/` guarantees returning visitors never mix a cached stock `.wasm` with the new JS glue.
 
+
+## 4. The multi-deck model (`v3`)
+
+`v2` found most cards from its own training deck but under half of those in random web photos.
+The sections above describe `v2`; `v3` fine-tunes it on a much larger, varied set.
+
+| Training images | Count |
+| :--- | ---: |
+| Generated scenes, a different deck design in each (`scripts/synth_decks.py`) | 20,000 |
+| [andy8744/playing-cards-object-detection-dataset](https://www.kaggle.com/datasets/andy8744/playing-cards-object-detection-dataset) (CC0) | 5,000 |
+| Francesco photos and earlier synthetic images, listed twice | 2,604 |
+| [jaypradipshah/the-complete-playing-card-dataset](https://www.kaggle.com/datasets/jaypradipshah/the-complete-playing-card-dataset) (no license stated) | 2,436 |
+| **Total** (plus 1,710 for validation) | **30,040** |
+
+The court-card art in the generated scenes is cut from
+[gpiosenka/cards-image-datasetclassification](https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification) (CC0, `train` folder).
+Unzip the three Kaggle sets into `%LOCALAPPDATA%\poker-ai-guide\datasets\<name>\data`, then run
+`scripts\run_train.ps1`. It needs `v2`'s checkpoint in `runs/local_cards` to repeat this exactly;
+without it, training starts from the base YOLO11n weights.
+
+Settings: 40 epochs at `imgsz=416`, `batch=64`, rotation up to 45°, patience 8. It took 91 minutes
+on the RX 7800 XT. Validation mAP@50 levelled off at 97.7%.
+
+### Results (`data/web-benchmark.json`, confidence 25%)
+
+| Cards found | `v2` | `v3` |
+| :--- | ---: | ---: |
+| 128 photos of the Francesco deck | 83.8% | 86.3% |
+| 32 web photos used to check progress | 41.8% | 80.2% |
+| 31 web photos kept for the final check | 37.0% | 79.3% |
+| 260 single-card web images | 28.5% | 64.6% |
+
+The web photos are listed with their sources, hand labels and split in `data/web-test.json`; the
+images themselves are not committed. To score a model on every set:
+
+```powershell
+& $env:LOCALAPPDATA\poker-ai-guide\poker-rocm-venv\Scripts\python.exe scripts\evaluate_sets.py
+```

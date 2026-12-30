@@ -87,7 +87,7 @@ def score(preds, items, threshold):
 
 def main():
     meta = json.loads((ROOT / "model/classes.json").read_text("utf-8"))
-    default_model = ROOT / meta.get("modelFile", "model/cards-yolo11n-v2.ort").lstrip("./")
+    default_model = ROOT / meta.get("modelFile", "model/cards-yolo11n-v3.ort").lstrip("./")
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", action="store_true")
     ap.add_argument("--model", type=Path, default=default_model)
