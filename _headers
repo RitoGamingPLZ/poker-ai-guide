@@ -29,3 +29,6 @@
 /audio/*.mp3
   Cache-Control: public, max-age=604800, immutable
   Content-Type: audio/mpeg
+
+/audio/voice-sprite.json
+  Cache-Control: no-cache

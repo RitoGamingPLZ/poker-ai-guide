@@ -12,7 +12,8 @@ import {
 } from '../js/detector.js';
 import { pickLanguage } from '../js/i18n.js';
 import { BGM_LOOP_DURATION, BGM_LOOP_PAD, computeLoopBounds } from '../js/bgm.js';
-import { formatMovieSubtitle, numberToChinese } from '../js/subtitle.js';
+import { englishSubtitle, formatMovieSubtitle, numberToChinese } from '../js/subtitle.js';
+import { planVoiceClips, voice } from '../js/voice.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -56,6 +57,11 @@ for (let row = 0; row < 3; row++) {
 console.log(`   PASS: ${testPercents.length * 3} pie chart combinations OK`);
 
 console.log('3) Testing subtitle formatter...');
+assert.equal(
+  englishSubtitle([{ rank: 'A', suit: 'S', percent: 78 }, { rank: '10', suit: 'D', percent: 5 }, { rank: 'K', suit: 'H', percent: 0 }]),
+  "78% it's the Ace of Spades, 5% it's the 10 of Diamonds"
+);
+assert.equal(englishSubtitle([]), "Can't see the card. Please take another photo.");
 assert.equal(numberToChinese(78), '七十八');
 assert.equal(numberToChinese(20), '二十');
 assert.equal(numberToChinese(5), '五');
@@ -222,5 +228,51 @@ assert.deepEqual(computeLoopBounds(shortDur), { loopStart: 0, loopEnd: shortDur 
 assert.ok(sw.includes("'./audio/bgm.mp3'"), 'sw.js does not cache ./audio/bgm.mp3');
 assert.ok(sw.includes("'./js/bgm.js'"), 'sw.js does not cache ./js/bgm.js');
 console.log(`   PASS: audio/bgm.mp3 (${bgmBytes.length} bytes), loop=[${BGM_LOOP_PAD}, ${BGM_LOOP_PAD + BGM_LOOP_DURATION}]s OK`);
+
+console.log('8) Checking voice sprite integrity, planVoiceClips, and voice API...');
+const spriteMetaPath = path.join(ROOT, 'audio', 'voice-sprite.json');
+const spriteMp3Path = path.join(ROOT, 'audio', 'voice-sprite.mp3');
+assert.ok(fs.existsSync(spriteMetaPath), 'Missing audio/voice-sprite.json');
+assert.ok(fs.existsSync(spriteMp3Path), 'Missing audio/voice-sprite.mp3');
+const spriteBytes = fs.statSync(spriteMp3Path).size;
+assert.ok(spriteBytes > 50_000 && spriteBytes < 5 * 1024 * 1024, `Unexpected voice-sprite.mp3 size: ${spriteBytes} bytes`);
+const spriteMeta = JSON.parse(fs.readFileSync(spriteMetaPath, 'utf8'));
+assert.equal(spriteMeta.src, './audio/voice-sprite.mp3');
+const expectedVoiceKeys = [
+  ...Array.from({ length: 100 }, (_, i) => `p${i + 1}`),
+  ...RANKS.flatMap((r) => SUITS.map((s) => `${r}${s}`)),
+  'none',
+];
+assert.equal(Object.keys(spriteMeta.clips).length, 153, `Expected 153 voice clips, got ${Object.keys(spriteMeta.clips).length}`);
+const intervals = [];
+for (const k of expectedVoiceKeys) {
+  const span = spriteMeta.clips[k];
+  assert.ok(Array.isArray(span) && span.length === 2, `Missing or invalid span for ${k}`);
+  const [start, dur] = span;
+  assert.ok(Number.isFinite(start) && start >= 0, `Bad start for ${k}: ${start}`);
+  assert.ok(Number.isFinite(dur) && dur >= 0.2 && dur <= 5.0, `Bad duration for ${k}: ${dur}`);
+  intervals.push([k, start, start + dur]);
+}
+intervals.sort((a, b) => a[1] - b[1]);
+for (let i = 1; i < intervals.length; i++) {
+  assert.ok(intervals[i][1] >= intervals[i - 1][2] - 0.001, `Overlapping voice clips: ${intervals[i - 1][0]} and ${intervals[i][0]}`);
+}
+assert.deepEqual(
+  planVoiceClips([
+    { rank: 'A', suit: 'S', percent: 78 },
+    { rank: '4', suit: 'S', percent: 20 },
+    { rank: '10', suit: 'S', percent: 5 },
+  ]),
+  [['p78', 'AS'], ['p20', '4S'], ['p5', '10S']]
+);
+assert.deepEqual(planVoiceClips([{ rank: 'K', suit: 'D', percent: 140 }, { rank: '2', suit: 'C', percent: 0 }]), [['p100', 'KD']]);
+assert.deepEqual(planVoiceClips([]), [['none']]);
+assert.ok(sw.includes("'./audio/voice-sprite.json'"), 'sw.js does not cache ./audio/voice-sprite.json');
+assert.ok(sw.includes("'./audio/voice-sprite.mp3'"), 'sw.js does not cache ./audio/voice-sprite.mp3');
+assert.ok('onSpeaking' in voice, 'voice.onSpeaking must exist');
+assert.equal(typeof voice.speakResult, 'function', 'voice.speakResult must be a function');
+assert.equal(typeof voice.preload, 'function', 'voice.preload must be a function');
+assert.doesNotThrow(() => voice.stop());
+console.log(`   PASS: 153/153 clips valid, non-overlapping, ${(spriteBytes / 1024).toFixed(1)} KiB MP3, voice API OK`);
 
 console.log('\nALL LOGIC TESTS PASSED!');

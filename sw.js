@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gogi-card-ai-v20';
+const CACHE_NAME = 'gogi-card-ai-v23';
 
 const APP_SHELL = [
   './',
@@ -22,6 +22,8 @@ const APP_SHELL = [
   './js/pixelFont.js',
   './js/i18n.js',
   './audio/bgm.mp3',
+  './audio/voice-sprite.json',
+  './audio/voice-sprite.mp3',
   './fonts/crimson-text-semibold.woff',
   './fonts/chiron-sung-hk.woff',
   './fonts/chocolate-classical-sans.woff',
