@@ -18,8 +18,10 @@
   align-items: center;
   gap: clamp(8px, 2vw, 32px);
 }
-.row-card, .row-pie, .row-pie svg { display: block; width: 100%; height: 100%; min-height: 0; }
-.row-card { object-fit: contain; image-rendering: pixelated; }
+/* Card and pie are sized to their own shape, so the reveal can cut them into blocks */
+.row-card-box, .row-pie { container-type: size; height: 100%; min-height: 0; display: grid; place-content: center; }
+.row-card { display: block; width: min(100cqw, 100cqh * 71 / 96); height: auto; image-rendering: pixelated; }
+.row-pie svg { display: block; width: min(100cqw, 100cqh); height: auto; }
 .row-caption {
   text-align: center;
   color: var(--ink);
@@ -49,4 +51,67 @@
 @media (max-width: 600px) {
   .row { grid-template-columns: minmax(0, 27%) 1fr minmax(0, 32%); }
   .row-caption { letter-spacing: 0.04em; }
+}
+
+/*
+ * The reveal, timed frame by frame from the film (1:03:50 to 1:03:56): a card back on green,
+ * a box wipe to cyan, a beat of empty screen, then each row painted in blocks by a slow computer.
+ */
+#view-result {
+  --deal: 0.4s;
+  --wipe: 0.7s;
+  --first: 1.56s; /* first card appears */
+  --every: 2.29s; /* one row to the next */
+}
+
+.deal {
+  position: fixed;
+  inset: 0;
+  z-index: 4; /* under the sound button and the glass */
+  display: grid;
+  place-content: center;
+  background: #8ab86a;
+  visibility: hidden;
+}
+.deal img { display: block; width: min(76vw, 90dvh * 79 / 96); height: auto; image-rendering: pixelated; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .deal { animation: wipe var(--wipe) cubic-bezier(0.33, 0.1, 0.67, 0.54) var(--deal) backwards; }
+  .row { --at: calc(var(--first) + var(--row) * var(--every)); }
+  .row-card { animation: paint-card 0.17s step-end var(--at) backwards; }
+  .row-caption { animation: type 0.13s steps(9) calc(var(--at) + 0.54s) backwards; }
+  .row-pie svg { animation: paint-pie 0.42s step-end calc(var(--at) + 1.17s) backwards; }
+  .subtitle { animation: appear 0.1s step-end calc(var(--first) + var(--rows) * var(--every) - 0.5s) backwards; }
+  .none { animation: appear 0.1s step-end var(--first) backwards; }
+}
+
+/* Sides close twice as fast as top and bottom, so the last thing left is an upright slit */
+@keyframes wipe {
+  from { visibility: visible; clip-path: inset(0); }
+  to { visibility: visible; clip-path: inset(40% 50%); }
+}
+/* Left block, lower half first; then the right edge from the bottom */
+@keyframes paint-card {
+  0% { clip-path: inset(50% 100% 0 0); }
+  25% { clip-path: inset(48% 13% 0 0); }
+  50% { clip-path: inset(0 13% 0 0); }
+  75% { clip-path: polygon(0 0, 87% 0, 87% 85%, 100% 85%, 100% 100%, 0 100%); }
+  100% { clip-path: none; }
+}
+/* Four blocks: top left, top right, bottom left, bottom right */
+@keyframes paint-pie {
+  0% { clip-path: inset(50% 100% 0 0); }
+  10% { clip-path: inset(50% 33% 19% 0); }
+  20% { clip-path: inset(0 33% 19% 0); }
+  50% { clip-path: polygon(0 0, 67% 0, 67% 69%, 100% 69%, 100% 81%, 0 81%); }
+  60% { clip-path: inset(0 0 19% 0); }
+  80% { clip-path: polygon(0 0, 100% 0, 100% 81%, 67% 81%, 67% 100%, 0 100%); }
+  100% { clip-path: none; }
+}
+@keyframes type {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes appear {
+  from { opacity: 0; }
 }

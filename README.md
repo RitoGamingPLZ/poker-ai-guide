@@ -258,10 +258,11 @@ Stock `onnxruntime-web@1.21.0` ships hundreds of unused operator kernels (`12.08
 
 - **Mobile Media Capture API (No Camera Permission Popup!):** Instead of calling `getUserMedia()` (which prompts for live stream permissions and fails on plain LAN HTTP), `#/scan` uses one rectangle button backed by `<input id="photo" type="file" accept="image/*">` — mobile OSes offer camera or photo library natively, and drag-and-drop works on desktop. Below it sit **3 featured demo photos** (from the 9 images in `samples/manifest.json`).
 - **The Film's Screen (`#/result`):** Full-screen cyan CRT (`#62bfce`), three rows of card, caption (`The percentage of this card`), and pie chart, **71×96 pixel-art PNG cards** (`cards/`, court cards derived from Dmitry Fomin's CC0 "English pattern" deck), bitmap digits (`js/pixelFont.js`), wrapping Cantonese subtitles, and a single `◀ Another card` link. With multiple cards in a photo, it displays the highest-confidence card.
+- **The Film's Reveal (`css/result.css`, `js/resultView.js`):** Timed frame by frame from the film: a pixel card back on green (`0.4 s`), a box wipe to cyan (`0.7 s`), then each row painted in turn, `2.29 s` apart (card in blocks, caption typed, pie in four blocks). The subtitle and voice follow once the screen is complete. Tapping skips to the end, `Another card` closes with the same wipe, and `prefers-reduced-motion` shows the result at once.
 - **Old Television Effects (`js/crt.js`, `css/base.css`):** Subtle static (one 128×128 tile animated via CSS), scanlines, a slow rolling band, and a lightweight glass pressure simulation (`<canvas class="crt-press">`) that follows the mouse with a trailing, healing dent on desktop (clicking presses harder) and triggers only on press on touchscreens (disabled under `prefers-reduced-motion`).
 - **Language & Subset Web Fonts (`js/i18n.js`, `scripts/build_fonts.py`):** Traditional Chinese by default, English only when the browser requests English without Chinese. Run `scripts/build_fonts.py` after changing Chinese UI text to rebuild the tiny OFL `.woff` subsets (`fonts/`).
 - **Voice (`js/voice.js`):** Speaks the Cantonese subtitle once per result using the device's `speechSynthesis` Hong Kong voice. The top-right pixel speaker button (`#sound`) toggles audio on/off with state persisted in `localStorage` — muting stops speech immediately, and unmuting reads the current result aloud (silent if no HK voice is installed).
-- **Offline PWA (`sw.js`, `gogi-card-ai-v7`):** Caches the `0.92 MiB` minimal WASM runtime, `5.40 MiB` `.ort` model, 52 card PNGs, subset fonts, and featured samples after the first visit.
+- **Offline PWA (`sw.js`, `gogi-card-ai-v8`):** Caches the `0.92 MiB` minimal WASM runtime, `5.40 MiB` `.ort` model, 52 card PNGs + card back, subset fonts, and featured samples after the first visit.
 
 ---
 
@@ -298,14 +299,14 @@ npx --yes wrangler@4 deploy
 
 ```text
 index.html                  # App shell (2 pages: #/scan, #/result)
-manifest.webmanifest, sw.js # PWA install + offline caching (gogi-card-ai-v7)
+manifest.webmanifest, sw.js # PWA install + offline caching (gogi-card-ai-v8)
 server.mjs, serve.ps1       # Local dev server on :4173 with hot reload ($env:HOT = "0" disables)
 _headers, wrangler.jsonc    # Cloudflare Workers Static Assets & custom domain
 css/                        # base.css, scan.css, result.css
 js/                         # app.js, scanView.js, resultView.js, detector.js, crt.js,
                             # voice.js, cardRenderer.js, pieRenderer.js, pixelFont.js,
                             # subtitle.js, i18n.js
-cards/                      # 52 card images, 71x96 PNG (sources in cards/README.md)
+cards/                      # 52 card images, 71x96 PNG, and back.png (sources in cards/README.md)
 fonts/                      # Subset OFL web fonts (Crimson Text, Chiron Sung HK,
                             # Chocolate Classical Sans)
 model/                      # cards-yolo11n-v2.ort (5.40 MiB FP16), classes.json
