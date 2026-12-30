@@ -12,6 +12,7 @@ const INCLUDE_FILES = [
   'manifest.webmanifest',
   'sw.js',
   '_headers',
+  'robots.txt',
 ];
 
 const INCLUDE_DIRS = [

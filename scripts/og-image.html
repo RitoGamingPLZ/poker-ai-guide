@@ -1,0 +1,45 @@
+<!doctype html>
+<!--
+  The 1200 x 630 picture shown when the site is shared (icons/og-image.jpg), drawn with the app's own
+  cards, pies and fonts. To redraw it, from the project folder:
+
+    msedge --headless --allow-file-access-from-files --hide-scrollbars --window-size=1200,630
+      --virtual-time-budget=3000 --screenshot=<full path>\og-image.png <full path>\scripts\og-image.html
+
+  Then save og-image.png as icons/og-image.jpg at quality 90: some chat apps skip large previews.
+-->
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/result.css" />
+  <style>
+    .result { height: 630px; max-width: none; padding: 22px 90px 14px; }
+    .rows { gap: 12px; }
+    .row *, .subtitle { animation: none !important; }
+    .row-caption { font-size: 40px; }
+    .subtitle { max-width: none; margin: 12px 0 0; font-size: 50px; white-space: nowrap; }
+    .subtitle b { font: 400 54px Film, serif; margin-left: 0.4em; }
+  </style>
+</head>
+<body>
+  <div class="result">
+    <div class="rows"></div>
+    <p class="subtitle">電腦分析程序<b>Poker Card AI</b></p>
+  </div>
+  <div class="crt"></div>
+  <script type="module">
+    import { renderCard } from '../js/cardRenderer.js';
+    import { renderPieSvg } from '../js/pieRenderer.js';
+
+    document.querySelector('.rows').innerHTML = [['AS', 78], ['4S', 20], ['10S', 2]]
+      .map(([code, percent], i) => `
+        <div class="row">
+          <div class="row-card-box">${renderCard(code).replace('./cards/', '../cards/')}</div>
+          <p class="row-caption">The percentage of this card</p>
+          <div class="row-pie">${renderPieSvg(percent, i)}</div>
+        </div>`)
+      .join('');
+  </script>
+</body>
+</html>

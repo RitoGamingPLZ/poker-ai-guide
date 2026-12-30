@@ -25,6 +25,7 @@ const MIME_TYPES = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
+  '.txt': 'text/plain; charset=utf-8',
   '.mp3': 'audio/mpeg',
   '.m4a': 'audio/mp4',
   '.ogg': 'audio/ogg',
@@ -39,7 +40,7 @@ const MIME_TYPES = {
 const HOT = process.env.HOT !== '0';
 const WATCHED = /^(index\.html|manifest\.webmanifest|(audio|css|js|cards|icons|fonts|model|samples|vendor)\/.+)$/;
 /** Everything this server may hand out: the same files the deployed site has. */
-const isPublic = (file) => file === 'sw.js' || WATCHED.test(file);
+const isPublic = (file) => file === 'sw.js' || file === 'robots.txt' || WATCHED.test(file);
 const listeners = new Set();
 
 const HOT_CLIENT = `<script>

@@ -1,7 +1,6 @@
 /** Traditional Chinese first. English only for browsers that list English and no Chinese. */
 const STRINGS = {
   zh: {
-    title: '電腦分析程序',
     ask: '賭神',
     hint: '電腦分析程序',
     samples: '或試試這些',
@@ -18,7 +17,6 @@ const STRINGS = {
     noneHint: '請靠近一點，或加點光。',
   },
   en: {
-    title: '電腦分析程序',
     ask: 'What is this card?',
     hint: 'The whole card, or just a corner.',
     samples: 'Or try one of these',

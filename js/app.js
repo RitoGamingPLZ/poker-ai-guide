@@ -11,7 +11,6 @@ const scanEl = document.querySelector('#view-scan');
 const resultEl = document.querySelector('#view-result');
 
 document.documentElement.lang = lang === 'zh' ? 'zh-HK' : 'en';
-document.title = t.title;
 
 let last = null;
 
