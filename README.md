@@ -262,7 +262,7 @@ Stock `onnxruntime-web@1.21.0` ships hundreds of unused operator kernels (`12.08
 - **Old Television Effects (`js/crt.js`, `css/base.css`):** Subtle static (one 128×128 tile animated via CSS), scanlines, a slow rolling band, and a lightweight glass pressure simulation (`<canvas class="crt-press">`) that follows the mouse with a trailing, healing dent on desktop (clicking presses harder) and triggers only on press on touchscreens (disabled under `prefers-reduced-motion`).
 - **Language & Subset Web Fonts (`js/i18n.js`, `scripts/build_fonts.py`):** Traditional Chinese by default, English only when the browser requests English without Chinese. Run `scripts/build_fonts.py` after changing Chinese UI text to rebuild the tiny OFL `.woff` subsets (`fonts/`).
 - **Voice (`js/voice.js`):** Speaks the Cantonese subtitle once per result using the device's `speechSynthesis` Hong Kong voice. The top-right pixel speaker button (`#sound`) toggles audio on/off with state persisted in `localStorage` — muting stops speech immediately, and unmuting reads the current result aloud (silent if no HK voice is installed).
-- **Offline PWA (`sw.js`, `gogi-card-ai-v8`):** Caches the `0.92 MiB` minimal WASM runtime, `5.40 MiB` `.ort` model, 52 card PNGs + card back, subset fonts, and featured samples after the first visit.
+- **Offline PWA (`sw.js`, `gogi-card-ai-v9`):** Caches the `0.92 MiB` minimal WASM runtime, `5.40 MiB` `.ort` model, 52 card PNGs + card back, subset fonts, and featured samples after the first visit.
 
 ---
 
@@ -299,7 +299,7 @@ npx --yes wrangler@4 deploy
 
 ```text
 index.html                  # App shell (2 pages: #/scan, #/result)
-manifest.webmanifest, sw.js # PWA install + offline caching (gogi-card-ai-v8)
+manifest.webmanifest, sw.js # PWA install + offline caching (gogi-card-ai-v9)
 server.mjs, serve.ps1       # Local dev server on :4173 with hot reload ($env:HOT = "0" disables)
 _headers, wrangler.jsonc    # Cloudflare Workers Static Assets & custom domain
 css/                        # base.css, scan.css, result.css

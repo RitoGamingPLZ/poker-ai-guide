@@ -90,21 +90,18 @@
   from { visibility: visible; clip-path: inset(0); }
   to { visibility: visible; clip-path: inset(40% 50%); }
 }
-/* Left block, lower half first; then the right edge from the bottom */
+/* Blocks always fill from the top. The film shows some lower halves first, but that is only
+   its camera catching the monitor mid-refresh, and it looks like a fault here. */
 @keyframes paint-card {
-  0% { clip-path: inset(50% 100% 0 0); }
-  25% { clip-path: inset(48% 13% 0 0); }
-  50% { clip-path: inset(0 13% 0 0); }
-  75% { clip-path: polygon(0 0, 87% 0, 87% 85%, 100% 85%, 100% 100%, 0 100%); }
+  0% { clip-path: inset(0 100% 100% 0); }
+  25% { clip-path: inset(0 13% 0 0); }
   100% { clip-path: none; }
 }
 /* Four blocks: top left, top right, bottom left, bottom right */
 @keyframes paint-pie {
-  0% { clip-path: inset(50% 100% 0 0); }
-  10% { clip-path: inset(50% 33% 19% 0); }
-  20% { clip-path: inset(0 33% 19% 0); }
-  50% { clip-path: polygon(0 0, 67% 0, 67% 69%, 100% 69%, 100% 81%, 0 81%); }
-  60% { clip-path: inset(0 0 19% 0); }
+  0% { clip-path: inset(0 100% 100% 0); }
+  10% { clip-path: inset(0 33% 19% 0); }
+  50% { clip-path: inset(0 0 19% 0); }
   80% { clip-path: polygon(0 0, 100% 0, 100% 81%, 67% 81%, 67% 100%, 0 100%); }
   100% { clip-path: none; }
 }

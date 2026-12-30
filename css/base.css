@@ -27,8 +27,11 @@ body {
   letter-spacing: 0.06em;
   font-synthesis: none;
   -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; /* no blue highlight when tapping or dragging */
+  user-select: none;
 }
 
+img { -webkit-user-drag: none; }
 h1, h2, p { margin: 0; font-weight: 400; }
 button, input { font: inherit; letter-spacing: inherit; color: inherit; }
 button, label { cursor: pointer; }
