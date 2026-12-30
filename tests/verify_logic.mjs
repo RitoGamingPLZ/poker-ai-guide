@@ -158,7 +158,7 @@ console.log('5) Verifying samples manifest and saved training metrics...');
 const manifestPath = path.join(ROOT, 'samples', 'manifest.json');
 assert.ok(fs.existsSync(manifestPath), 'Missing samples/manifest.json');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-assert.equal(manifest.length, 9, `Expected 9 curated samples in manifest, got ${manifest.length}`);
+assert.equal(manifest.length, 12, `Expected 12 curated samples in manifest, got ${manifest.length}`);
 for (const item of manifest) {
   const full = path.join(ROOT, item.src.replace(/^\.\//, ''));
   assert.ok(fs.existsSync(full), `Sample image missing: ${item.src}`);

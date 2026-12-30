@@ -2,7 +2,6 @@
  * Screen 1: one button to add a photo. A plain file input, so the phone offers its own
  * camera or photo library and there is no permission prompt.
  */
-import { pixelTextPath } from './pixelFont.js';
 import { t } from './i18n.js';
 import { voice } from './voice.js';
 
@@ -13,8 +12,7 @@ export function createScanView(container, { onAnalyze }) {
   container.innerHTML = `
     <div class="scan">
       <label class="slot" for="photo">
-        <svg viewBox="0 0 100 140" aria-hidden="true"><path fill="#1c2a3a" shape-rendering="crispEdges" d="${pixelTextPath('?', 50, 70, 5)}"/></svg>
-        <img id="preview" alt="" hidden />
+        <img id="preview" src="./samples/film/peek.jpg" alt="" />
       </label>
 
       <section class="ask">
@@ -56,7 +54,6 @@ export function createScanView(container, { onAnalyze }) {
         throw Object.assign(new Error('decode'), { userMessage: t.badImage });
       });
       preview.src = url;
-      preview.hidden = false;
       await onAnalyze(img, (step) => setStatus(t[step]));
       setStatus(t.hint);
     } catch (err) {

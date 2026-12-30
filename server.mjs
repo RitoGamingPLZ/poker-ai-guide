@@ -27,6 +27,84 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon',
 };
 
+/**
+ * Hot reload, added by this local server only: the files on disk and the deployed site are
+ * untouched. CSS is swapped in place; anything else reloads the page. HOT=0 turns it off,
+ * for testing the real service worker and offline mode.
+ */
+const HOT = process.env.HOT !== '0';
+const WATCHED = /^(index\.html|manifest\.webmanifest|(css|js|cards|icons|fonts|model|samples|vendor)\/.+)$/;
+const listeners = new Set();
+
+const HOT_CLIENT = `<script>
+  new EventSource('/__hot').onmessage = ({ data }) => {
+    const files = JSON.parse(data);
+    if (!files.every((f) => f.endsWith('.css'))) return location.reload();
+    for (const link of document.querySelectorAll('link[rel=stylesheet]')) {
+      const url = new URL(link.href);
+      if (!files.includes(url.pathname.slice(1))) continue;
+      url.searchParams.set('v', Date.now());
+      const fresh = link.cloneNode();
+      fresh.href = url;
+      fresh.onload = () => link.remove();
+      link.after(fresh);
+    }
+  };
+</script>`;
+
+// Replaces sw.js while developing: clears what an earlier visit cached, then removes itself.
+const HOT_WORKER = `
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (event) => event.waitUntil((async () => {
+  const names = await caches.keys();
+  await Promise.all(names.map((name) => caches.delete(name)));
+  await self.registration.unregister();
+  if (names.length) for (const client of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) client.navigate(client.url).catch(() => {});
+})()));`;
+
+function sendText(res, type, body) {
+  res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' });
+  res.end(body);
+}
+
+/** Handles the hot reload addresses; returns false for everything else. */
+function serveHot(req, res) {
+  const url = req.url.split('?')[0];
+  if (url === '/__hot') {
+    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });
+    res.write('retry: 500\n\n');
+    listeners.add(res);
+    res.on('close', () => listeners.delete(res));
+    return true;
+  }
+  if (url === '/sw.js') {
+    sendText(res, MIME_TYPES['.js'], HOT_WORKER);
+    return true;
+  }
+  if (url === '/' || url === '/index.html') {
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    sendText(res, MIME_TYPES['.html'], html.replace('</head>', () => `${HOT_CLIENT}\n</head>`));
+    return true;
+  }
+  return false;
+}
+
+if (HOT) {
+  const changed = new Set();
+  let timer;
+  fs.watch(ROOT, { recursive: true }, (_event, name) => {
+    const file = String(name ?? '').replaceAll('\\', '/');
+    if (!WATCHED.test(file) || fs.statSync(path.join(ROOT, file), { throwIfNoEntry: false })?.isDirectory()) return;
+    changed.add(file);
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const message = `data: ${JSON.stringify([...changed])}\n\n`;
+      changed.clear();
+      for (const res of listeners) res.write(message);
+    }, 120);
+  });
+}
+
 function resolveSafePath(urlPath) {
   let decoded;
   try {
@@ -48,6 +126,8 @@ const server = http.createServer((req, res) => {
     res.end('Method Not Allowed');
     return;
   }
+
+  if (HOT && req.method === 'GET' && serveHot(req, res)) return;
 
   let filePath = resolveSafePath(req.url);
   if (!filePath) {
@@ -103,5 +183,6 @@ server.listen(PORT, HOST, () => {
   for (const ip of getLanIps()) {
     console.log(`  Network: http://${ip}:${PORT}/`);
   }
+  if (HOT) console.log('  Hot reload is on: saved changes appear by themselves');
   console.log(`  (Press Ctrl+C to stop)\n`);
 });

@@ -11,7 +11,6 @@ const INCLUDE_FILES = [
   'index.html',
   'manifest.webmanifest',
   'sw.js',
-  'icon.svg',
   '_headers',
 ];
 
@@ -19,6 +18,7 @@ const INCLUDE_DIRS = [
   'cards',
   'css',
   'fonts',
+  'icons',
   'js',
   'model',
   'vendor/ort',

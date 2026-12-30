@@ -1,6 +1,6 @@
 {
-  "name": "賭俠 AI 牌面分析儀 — Card Probability Analyzer",
-  "short_name": "賭俠 AI",
+  "name": "電腦分析程序",
+  "short_name": "電腦分析程序",
   "description": "Reads a playing card from a photo, on your device.",
   "start_url": "./index.html#/scan",
   "display": "standalone",
@@ -9,9 +9,15 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

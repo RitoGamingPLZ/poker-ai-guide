@@ -1,13 +1,42 @@
 [
   {
+    "id": "film-7d",
+    "label": "Film: the 7♦ reveal",
+    "category": "film",
+    "src": "./samples/film/reveal-7d.jpg",
+    "expectedCard": "7D",
+    "source": "Still from God of Gamblers II (賭俠, 1990)",
+    "license": "Copyright of the film's owners; not openly licensed",
+    "featured": true
+  },
+  {
+    "id": "film-fan",
+    "label": "Film: the fanned hand (J♦ on top)",
+    "category": "film",
+    "src": "./samples/film/fan-jd.jpg",
+    "expectedCard": "JD",
+    "source": "Still from God of Gamblers II (賭俠, 1990)",
+    "license": "Copyright of the film's owners; not openly licensed",
+    "featured": true
+  },
+  {
+    "id": "film-table",
+    "label": "Film: cards on the table (J♦ on top)",
+    "category": "film",
+    "src": "./samples/film/table-jd.jpg",
+    "expectedCard": "JD",
+    "source": "Still from God of Gamblers II (賭俠, 1990)",
+    "license": "Copyright of the film's owners; not openly licensed",
+    "featured": true
+  },
+  {
     "id": "peek-corner",
     "label": "Peeking Corner (A♠)",
     "category": "peeking",
     "src": "./samples/sample-peek-corner.jpg",
     "expectedCard": "AS",
     "source": "Bundled movie homage (felt + occluding sleeve)",
-    "license": "Project asset",
-    "featured": true
+    "license": "Project asset"
   },
   {
     "id": "ace-spades",
@@ -25,8 +54,7 @@
     "src": "./samples/sample-king-hearts.jpg",
     "expectedCard": "KH",
     "source": "Bundled felt studio composite",
-    "license": "Project asset",
-    "featured": true
+    "license": "Project asset"
   },
   {
     "id": "web-01",
@@ -42,8 +70,7 @@
     ],
     "source": "Wikimedia Commons — Ace playing cards.jpg",
     "author": "Enoch Lau",
-    "license": "CC BY-SA 3.0",
-    "featured": true
+    "license": "CC BY-SA 3.0"
   },
   {
     "id": "web-02",

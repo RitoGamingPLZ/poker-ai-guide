@@ -1,10 +1,13 @@
-const CACHE_NAME = 'gogi-card-ai-v5';
+const CACHE_NAME = 'gogi-card-ai-v6';
 
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icon.svg',
+  './icons/icon-48.png',
+  './icons/icon-180.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
   './css/base.css',
   './css/scan.css',
   './css/result.css',
@@ -28,6 +31,10 @@ const APP_SHELL = [
   './vendor/ort/ort-wasm-simd-threaded.mjs',
   './vendor/ort/ort-wasm-simd-threaded.wasm',
   './samples/manifest.json',
+  './samples/film/peek.jpg',
+  './samples/film/reveal-7d.jpg',
+  './samples/film/fan-jd.jpg',
+  './samples/film/table-jd.jpg',
   './samples/sample-ace-spades.jpg',
   './samples/sample-peek-corner.jpg',
   './samples/sample-king-hearts.jpg',

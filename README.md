@@ -56,7 +56,8 @@ A lightweight, mobile-first playing card analyzer (PWA) that recreates the iconi
 ## Quick Start (Also Saved as T3 Code Project Scripts)
 
 ```powershell
-# 1. Serve locally on http://localhost:4173
+# 1. Serve locally on http://localhost:4173 with hot reload
+#    ($env:HOT = "0" turns it off, to test the service worker and offline mode)
 .\serve.ps1
 
 # 2. Download diverse open-license real web card photos
@@ -204,9 +205,9 @@ Mobile browsers run **ONNX** via **`onnxruntime-web@1.21.0`** (`vendor/ort/`).
 - **Mobile Media Capture API (No Camera Permission Popup!):** Instead of calling `getUserMedia()` (which asks for live stream permissions and fails on plain LAN HTTP), `#/scan` uses a native file input:
   - One button, `<input type="file" accept="image/*">`: the phone itself offers camera or photo library. Drag and drop works on desktop.
 - **The film's screen (`#/result`):** full-screen blue, three rows of card, caption and pie, 71×96 pixel-art card images (`cards/`), bitmap digits (`js/pixelFont.js`) and subtitles that wrap between phrases. With several cards in a photo, it shows the one the model is surest of.
-- **Old television (`js/crt.js`, `css/base.css`):** static, scanlines, a slow rolling band, and a coloured dent where you press the glass. The noise is one 128px tile moved by CSS, and it holds still for people who ask for reduced motion.
+- **Old television (`js/crt.js`, `css/base.css`):** static, scanlines, a slow rolling band, and a coloured dent that follows the mouse (on a touchscreen, the pressing finger), drags and heals. The noise is one 128px tile moved by CSS, and it holds still for people who ask for reduced motion.
 - **Language and lettering:** Traditional Chinese by default, English only when the browser lists English and no Chinese (`js/i18n.js`). After changing Chinese text, run `scripts/build_fonts.py` to rebuild the small web fonts.
-- **Voice (`js/voice.js`):** the subtitle is read in Cantonese by the device's own speech engine. It plays once with each result, with no audio controls. Silent where the device has no Hong Kong voice.
+- **Voice (`js/voice.js`):** the subtitle is read in Cantonese by the device's own speech engine. It plays once with each result. The speaker button at the top right turns it off or on, and the choice is remembered. Silent where the device has no Hong Kong voice.
 - **Offline PWA (`sw.js`):** Caches the ONNX weights, WASM runtime, and 3×3 sample grid locally after first visit.
 
 ---
@@ -244,17 +245,18 @@ npx --yes wrangler@4 deploy
 
 ```text
 index.html                  # App shell (2 pages: #/scan, #/result)
-manifest.webmanifest, sw.js # PWA install + offline caching (gogi-card-ai-v5)
+manifest.webmanifest, sw.js # PWA install + offline caching (gogi-card-ai-v6)
 _headers, wrangler.jsonc    # Cloudflare Workers Static Assets & custom domain
 css/                        # base.css, scan.css, result.css
 js/                         # app.js, scanView.js, resultView.js, detector.js, crt.js, voice.js,
                             # cardRenderer.js, pieRenderer.js, pixelFont.js,
                             # subtitle.js, i18n.js
 cards/                      # 52 card images, 71x96 PNG (sources in cards/README.md)
+icons/                      # App icons, cut from the film's peeking shot
 fonts/                      # Subset web fonts (OFL)
 model/                      # cards-yolo11n-v2.onnx (5.05 MB FP16), classes.json
 vendor/ort/                 # Local onnxruntime-web@1.21.0 SIMD WASM runtime
-samples/                    # 3 studio/peek + 6 real Wikimedia Commons photos + manifest
+samples/                    # 4 film stills (copyright of the film's owners), 3 studio/peek + 6 real Wikimedia Commons photos + manifest
 data/benchmark.json         # Shipped model on held-out photos (scripts/benchmark_model.py)
 data/training-metrics.json  # Saved localhost RX 7800 XT 60-epoch training & ONNX logs
 scripts/                    # download_web_samples.py, prepare_dataset.py, train_local.py,
