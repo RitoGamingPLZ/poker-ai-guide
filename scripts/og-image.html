@@ -36,7 +36,7 @@
       .map(([code, percent], i) => `
         <div class="row">
           <div class="row-card-box">${renderCard(code).replace('./cards/', '../cards/')}</div>
-          <p class="row-caption">The percentage of this card</p>
+          <p class="row-caption">The ${i ? 'precentage' : 'percentage'} of this card</p>
           <div class="row-pie">${renderPieSvg(percent, i)}</div>
         </div>`)
       .join('');

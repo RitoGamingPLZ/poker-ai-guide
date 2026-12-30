@@ -27,6 +27,7 @@ export function createResultView(container, { onScanAgain }) {
   voice.onSpeaking = showLine;
 
   /** The film's order: each row in turn, then the spoken line. All timing is in css/result.css. */
+  // "precentage" on the second and third rows is the film's own typo, kept on purpose.
   async function render(top3) {
     $('#rows').innerHTML = top3.length
       ? top3
@@ -34,7 +35,7 @@ export function createResultView(container, { onScanAgain }) {
             (item, i) => `
         <div class="row" style="--row: ${i}">
           <div class="row-card-box">${renderCard(item.code)}</div>
-          <p class="row-caption" lang="en">The percentage of this card</p>
+          <p class="row-caption" lang="en">The ${i ? 'precentage' : 'percentage'} of this card</p>
           <div class="row-pie">${renderPieSvg(item.percent, i)}</div>
         </div>`
           )
