@@ -7,7 +7,6 @@ import { analyzeCardImage, loadDetector } from './detector.js';
 import { analyzeCardWithGemini, getCloudSettings, saveCloudSettings } from './cloudFallback.js';
 import { createScanView } from './scanView.js';
 import { createResultView } from './resultView.js';
-import { createGuideView } from './guideView.js';
 import { playAnalyzeSequence } from './audio.js';
 
 const STORAGE_SOUND = 'gogi_sound_enabled';
@@ -27,7 +26,6 @@ const state = {
 
 const viewScanEl = document.querySelector('#view-scan');
 const viewResultEl = document.querySelector('#view-result');
-const viewGuideEl = document.querySelector('#view-guide');
 
 // Settings modal elements
 const settingsModal = document.querySelector('#settings-modal');
@@ -191,40 +189,19 @@ const resultView = createResultView(viewResultEl, {
   setSoundEnabled,
 });
 
-const guideView = createGuideView(viewGuideEl, {
-  onTestSample: (src) => {
-    navigateTo('#/scan');
-    setTimeout(() => scanView.runSampleBySrc(src), 60);
-  },
-});
-
 function syncRoute() {
   const hash = location.hash || '#/scan';
   if (hash === '#/result' && state.lastResult) {
     scanView.deactivate();
     viewScanEl.hidden = true;
-    viewGuideEl.hidden = true;
     viewResultEl.hidden = false;
     resultView.show(state.lastResult, state.lastImageUrl);
-  } else if (hash.startsWith('#/guide') || hash.startsWith('#ch-')) {
-    scanView.deactivate();
-    resultView.deactivate();
-    viewScanEl.hidden = true;
-    viewResultEl.hidden = true;
-    viewGuideEl.hidden = false;
-    guideView.activate();
-    if (hash.startsWith('#ch-')) {
-      setTimeout(() => {
-        document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
-    }
   } else {
     if (hash === '#/result' && !state.lastResult) {
       history.replaceState(null, '', '#/scan');
     }
     resultView.deactivate();
     viewResultEl.hidden = true;
-    viewGuideEl.hidden = true;
     viewScanEl.hidden = false;
     scanView.activate();
   }

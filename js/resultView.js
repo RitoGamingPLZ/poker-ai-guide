@@ -31,7 +31,6 @@ export function createResultView(container, callbacks) {
     <div class="control-dock" aria-label="Analyzer controls">
       <div class="dock-group">
         <button id="dock-scan-again" type="button" class="dock-btn dock-btn--primary">◀ SCAN AGAIN</button>
-        <a href="#/guide" class="dock-btn" style="text-decoration:none;display:inline-flex;align-items:center;">📖 GUIDE</a>
         <div id="dock-card-switcher" class="dock-group"></div>
       </div>
       <div class="dock-group">

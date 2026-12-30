@@ -21,7 +21,6 @@ const INCLUDE_DIRS = [
   'model',
   'vendor/ort',
   'samples',
-  'data',
 ];
 
 function copyRecursive(src, dst) {

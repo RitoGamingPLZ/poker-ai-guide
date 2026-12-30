@@ -151,18 +151,16 @@ assert.equal(Math.round(iou({ x1: 0, y1: 0, x2: 10, y2: 10 }, { x1: 20, y1: 20, 
 
 console.log('   PASS: All detector decoding, NMS clustering, and dual-corner merge checks OK');
 
-console.log('5) Verifying samples manifest, real web photos, and guideView module...');
+console.log('5) Verifying samples manifest and saved training metrics...');
 const manifestPath = path.join(ROOT, 'samples', 'manifest.json');
 assert.ok(fs.existsSync(manifestPath), 'Missing samples/manifest.json');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-assert.ok(Array.isArray(manifest) && manifest.length >= 6, `Expected >= 6 samples in manifest, got ${manifest.length}`);
+assert.equal(manifest.length, 9, `Expected 9 curated samples in manifest, got ${manifest.length}`);
 for (const item of manifest) {
   const full = path.join(ROOT, item.src.replace(/^\.\//, ''));
   assert.ok(fs.existsSync(full), `Sample image missing: ${item.src}`);
   assert.ok(fs.statSync(full).size > 4000, `Sample image too small: ${item.src}`);
 }
-const { createGuideView } = await import('../js/guideView.js');
-assert.equal(typeof createGuideView, 'function', 'guideView must export createGuideView');
 
 const metricsPath = path.join(ROOT, 'data', 'training-metrics.json');
 if (fs.existsSync(metricsPath)) {
@@ -172,7 +170,7 @@ if (fs.existsSync(metricsPath)) {
   assert.ok(metrics.deployedModel?.sizeMB > 0 && metrics.deployedModel.sizeMB < 25, 'Deployed model must fit under 25 MiB');
   console.log(`   PASS: ${manifest.length} samples + training-metrics.json (${metrics.epochHistory.length} epochs, ${metrics.deployedModel.sizeMB} MB) OK`);
 } else {
-  console.log(`   PASS: ${manifest.length} samples + guideView OK (training-metrics.json pending)`);
+  console.log(`   PASS: ${manifest.length} samples OK`);
 }
 
 console.log('\nALL LOGIC TESTS PASSED!');

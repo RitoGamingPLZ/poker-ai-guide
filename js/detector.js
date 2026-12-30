@@ -327,7 +327,8 @@ export async function loadDetector(onProgress = () => {}) {
         ortPromise = import('../vendor/ort/ort.wasm.min.mjs');
       }
       const ort = await ortPromise;
-      ort.env.wasm.wasmPaths = './vendor/ort/';
+      // Resolve wasmPaths to an absolute URL so ONNX Runtime never doubles './vendor/ort/' relative to import.meta.url
+      ort.env.wasm.wasmPaths = new URL('./vendor/ort/', window.location.href).href;
       ort.env.wasm.numThreads = 1; // No SharedArrayBuffer / COOP-COEP required on static mobile hosts
       ort.env.wasm.simd = true;
 
