@@ -18,6 +18,7 @@ const MIME_TYPES = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.wasm': 'application/wasm',
   '.onnx': 'application/octet-stream',
+  '.woff': 'font/woff',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -27,10 +28,17 @@ const MIME_TYPES = {
 };
 
 function resolveSafePath(urlPath) {
-  const decoded = decodeURIComponent(urlPath.split('?')[0].split('#')[0]);
+  let decoded;
+  try {
+    decoded = decodeURIComponent(urlPath.split('?')[0].split('#')[0]);
+  } catch {
+    return null;
+  }
+  // The server is reachable from the local network: never hand out .git and friends
+  if (/(^|[\\/])\./.test(decoded)) return null;
   const relative = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '');
   const full = path.resolve(ROOT, relative);
-  if (!full.startsWith(ROOT)) return null;
+  if (!full.startsWith(ROOT + path.sep)) return null;
   return full;
 }
 

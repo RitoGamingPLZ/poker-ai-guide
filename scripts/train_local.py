@@ -1,6 +1,6 @@
 """
 Train/fine-tune our lightweight YOLO11n playing card detector on localhost GPU (AMD ROCm / CUDA) or CPU.
-All runs & checkpoints stay in %TEMP%/poker-training/runs/ so git stays clean.
+All runs & checkpoints stay in %LOCALAPPDATA%/poker-ai-guide/poker-training/runs/ so git stays clean.
 
 Windows AMD ROCm 7.2.1 note:
   MIOpen's Windows JIT compiler lacks <type_traits> for BatchNorm2d (miopenStatusUnknownError).
@@ -16,7 +16,9 @@ import sys
 import time
 from pathlib import Path
 
-TEMP_ROOT = Path(os.environ.get("TEMP", "/tmp")) / "poker-training"
+from poker_paths import DATA_ROOT
+
+TEMP_ROOT = DATA_ROOT / "poker-training"
 BASE_PT = TEMP_ROOT / "base_yolo11n.pt"
 DATASET_YAML = TEMP_ROOT / "yolo_dataset" / "dataset.yaml"
 RUNS_DIR = TEMP_ROOT / "runs"
@@ -102,6 +104,7 @@ def main():
             warmup_epochs=1.5,
             weight_decay=0.0005,
             degrees=15.0,
+            fliplr=0.0,  # a mirrored rank or suit is not a real card
             scale=0.45,
             hsv_h=0.015,
             hsv_s=0.5,

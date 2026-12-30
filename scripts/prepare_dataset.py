@@ -1,5 +1,5 @@
 """
-Prepare a clean, ground-truth-verified YOLO11n corner-index dataset in %TEMP%/poker-training/yolo_dataset.
+Prepare a clean, ground-truth-verified YOLO11n corner-index dataset in %LOCALAPPDATA%/poker-ai-guide/poker-training/yolo_dataset.
 
 Data sources combined:
   1. Real photographed poker cards from HuggingFace: Francesco/poker-cards-cxcvz
@@ -24,16 +24,18 @@ import tarfile
 import urllib.request
 from pathlib import Path
 
+from poker_paths import DATA_ROOT
+
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 WORK_DIR = Path(__file__).resolve().parent.parent
-TEMP_ROOT = Path(os.environ.get("TEMP", "/tmp")) / "poker-training"
+TEMP_ROOT = DATA_ROOT / "poker-training"
 TAR_URL = "https://huggingface.co/datasets/Francesco/poker-cards-cxcvz/resolve/main/dataset.tar.gz"
 TAR_PATH = TEMP_ROOT / "francesco_poker_cards.tar.gz"
 RAW_DIR = TEMP_ROOT / "francesco_raw"
 DS_DIR = TEMP_ROOT / "yolo_dataset"
-TEACHER_PT_SRC = Path(os.environ.get("TEMP", "/tmp")) / "poker-model-export" / "yolo11n_playing_cards.pt"
+TEACHER_PT_SRC = DATA_ROOT / "poker-model-export" / "yolo11n_playing_cards.pt"
 TEACHER_PT_DST = TEMP_ROOT / "base_yolo11n.pt"
 TEACHER_URL = (
     "https://huggingface.co/shrimantasatpati/yolov11_playing_cards_detection/"
@@ -70,7 +72,28 @@ SUIT_MAP = {
 }
 
 
+def _build_label_fix() -> dict[str, str | None]:
+    """Undo a labelling bug in Francesco/poker-cards-cxcvz.
+
+    Its category names for ranks 10, 2, 3, 4 and 5 are shifted by two positions (a box
+    named "2 Trefoils" really holds a 3 of hearts), starting at a bogus class named "59".
+    Ranks 6 to A are correct. Checked by eye and against the teacher's own predictions.
+    """
+    order = [f"{r} {s}" for r in ("10", "2", "3", "4", "5") for s in ("Diamonds", "Hearts", "Spades", "Trefoils")]
+    shown = ["59", *order]
+    fix: dict[str, str | None] = {name: order[i + 1] for i, name in enumerate(shown[:19])}
+    fix["5 Spades"] = None  # never used in the dataset
+    fix["5 Trefoils"] = "10 Diamonds"
+    return {k.lower(): v for k, v in fix.items()}
+
+
+LABEL_FIX = _build_label_fix()
+
+
 def map_category_name(name: str) -> str | None:
+    name = LABEL_FIX.get(name.strip().lower(), name)
+    if name is None:
+        return None
     parts = name.strip().lower().split()
     if len(parts) != 2:
         return None
@@ -363,6 +386,7 @@ def main():
         "synthImages": {"train": 0, "val": 0},
         "synthBoxes": {"train": 0, "val": 0},
         "classCoverage": set(),
+        "realTrainBoxesByCard": dict.fromkeys(CANONICAL_CLASSES, 0),
     }
 
     test_gt_manifest = []
@@ -434,6 +458,8 @@ def main():
                 cls_id = CLASS_TO_ID[p_cls]
                 yolo_lines.append(f"{cls_id} {bcx / w:.6f} {bcy / h:.6f} {bw / w:.6f} {bh / h:.6f}")
                 stats["classCoverage"].add(p_cls)
+                if split == "train":
+                    stats["realTrainBoxesByCard"][p_cls] += 1
 
             if not yolo_lines:
                 continue
@@ -448,6 +474,11 @@ def main():
             kept_imgs += 1
 
         print(f"  -> kept {kept_imgs} images (realBoxes={stats['realBoxes'][split]})")
+
+    # A card with no real boxes is trained as background, so refuse to continue.
+    missing = [c for c, n in stats["realTrainBoxesByCard"].items() if n < 20]
+    if missing:
+        raise RuntimeError(f"Too few real training boxes for {missing}: check the dataset's category names")
 
     # Add synthetic peeking-corner samples covering all 52 classes (train=364, val=52)
     print("[prep] Generating synthetic peeking-corner & varied-surface samples...")
@@ -488,10 +519,12 @@ def main():
         "synthBoxes": stats["synthBoxes"],
         "classCoverageCount": len(stats["classCoverage"]),
         "totalClasses": len(CANONICAL_CLASSES),
+        "realTrainBoxesByCard": stats["realTrainBoxesByCard"],
         "testGtPhotos": len(test_gt_manifest),
     }
     (TEMP_ROOT / "dataset_stats.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print("\n[prep] DATASET READY:", json.dumps(summary, indent=2))
+    print("\n[prep] DATASET READY:", json.dumps(summary, indent=2), flush=True)
+    os._exit(0)  # Windows ROCm can hang during interpreter shutdown
 
 
 if __name__ == "__main__":

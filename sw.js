@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gogi-card-ai-v4';
+const CACHE_NAME = 'gogi-card-ai-v5';
 
 const APP_SHELL = [
   './',
@@ -12,13 +12,18 @@ const APP_SHELL = [
   './js/scanView.js',
   './js/resultView.js',
   './js/detector.js',
-  './js/cloudFallback.js',
+  './js/crt.js',
+  './js/voice.js',
+  './js/pixelFont.js',
+  './js/i18n.js',
+  './fonts/crimson-text-semibold.woff',
+  './fonts/chiron-sung-hk.woff',
+  './fonts/chocolate-classical-sans.woff',
   './js/cardRenderer.js',
   './js/pieRenderer.js',
   './js/subtitle.js',
-  './js/audio.js',
   './model/classes.json',
-  './model/cards-yolo11n.onnx',
+  './model/cards-yolo11n-v2.onnx',
   './vendor/ort/ort.wasm.min.mjs',
   './vendor/ort/ort-wasm-simd-threaded.mjs',
   './vendor/ort/ort-wasm-simd-threaded.wasm',
@@ -26,11 +31,12 @@ const APP_SHELL = [
   './samples/sample-ace-spades.jpg',
   './samples/sample-peek-corner.jpg',
   './samples/sample-king-hearts.jpg',
+  ...['A', 2, 3, 4, 5, 6, 7, 8, 9, 10, 'J', 'Q', 'K'].flatMap((rank) => [...'SHDC'].map((suit) => `./cards/${rank}${suit}.png`)),
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting())
   );
 });
 

@@ -5,6 +5,8 @@ import time
 import urllib.request
 from pathlib import Path
 
+from poker_paths import DATA_ROOT
+
 import numpy as np
 import onnxruntime as ort
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -12,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 WORK_DIR = Path(__file__).resolve().parent.parent
 MODEL_DIR = WORK_DIR / "model"
 SAMPLES_DIR = WORK_DIR / "samples"
-TEMP_DIR = Path(os.environ.get("TEMP", "/tmp")) / "poker-model-export"
+TEMP_DIR = DATA_ROOT / "poker-model-export"
 PT_PATH = TEMP_DIR / "yolo11n_playing_cards.pt"
 
 # Operators safe and widely supported in onnxruntime-web 1.21.0 WASM
@@ -483,13 +485,13 @@ def main():
     print(f"\n[select] CHOSEN MODEL: {chosen['label']} ({chosen['sizeMB']} MB, imgsz={chosen['imgsz']}, {chosen['precision']})")
 
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    dst_onnx = MODEL_DIR / "cards-yolo11n.onnx"
+    dst_onnx = MODEL_DIR / "cards-yolo11n-base.onnx"
     shutil.copy2(chosen["path"], dst_onnx)
 
     meta_out = {
         "classes": classes,
         "inputSize": chosen["imgsz"],
-        "modelFile": "./model/cards-yolo11n.onnx",
+        "modelFile": "./model/cards-yolo11n-base.onnx",
         "precision": chosen["precision"],
         "fileSizeBytes": chosen["sizeBytes"],
         "source": "shrimantasatpati/yolov11_playing_cards_detection (YOLO11n, MIT)",

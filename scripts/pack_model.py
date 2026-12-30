@@ -1,6 +1,6 @@
 """
 Evaluate Base vs Locally-Trained YOLO11n, export FP32/FP16/INT8 ONNX,
-verify FP16 compatibility & latency, pack model/cards-yolo11n.onnx,
+verify FP16 compatibility & latency, pack the model,
 and write data/training-metrics.json + updated model/classes.json.
 """
 
@@ -12,6 +12,8 @@ import sys
 import time
 from pathlib import Path
 
+from poker_paths import DATA_ROOT
+
 import numpy as np
 import onnx
 import onnxruntime as ort
@@ -21,7 +23,9 @@ WORK_DIR = Path(__file__).resolve().parent.parent
 MODEL_DIR = WORK_DIR / "model"
 DATA_DIR = WORK_DIR / "data"
 SAMPLES_DIR = WORK_DIR / "samples"
-TEMP_ROOT = Path(os.environ.get("TEMP", "/tmp")) / "poker-training"
+# Rename on every retrain: browsers cache the old file for a week
+MODEL_FILE = "cards-yolo11n-v2.onnx"
+TEMP_ROOT = DATA_ROOT / "poker-training"
 BASE_PT = TEMP_ROOT / "base_yolo11n.pt"
 TRAINED_PT = TEMP_ROOT / "runs" / "local_cards" / "weights" / "best.pt"
 TEST_DIR = TEMP_ROOT / "yolo_dataset" / "images" / "test"
@@ -170,7 +174,7 @@ def main():
     web_eval_path = WEB_EVAL_DIR / "eval_manifest.json"
     web_eval_items = json.loads(web_eval_path.read_text(encoding="utf-8")) if web_eval_path.exists() else []
 
-    print("[pack] Evaluating Base vs Locally-Trained on 193 held-out Francesco real photos...")
+    print("[pack] Evaluating Base vs Locally-Trained on held-out Francesco real photos...")
     base_fr = eval_pt_on_gt_set(base_model, classes, test_gt, TEST_DIR, conf=0.25)
     trained_fr = eval_pt_on_gt_set(trained_model, classes, test_gt, TEST_DIR, conf=0.25)
     print(f"  Base    : {base_fr}")
@@ -221,7 +225,7 @@ def main():
     # Pack FP16 into workspace model/
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    dst_onnx = MODEL_DIR / "cards-yolo11n.onnx"
+    dst_onnx = MODEL_DIR / MODEL_FILE
     shutil.copy2(fp16_path, dst_onnx)
 
     train_summary = json.loads((TEMP_ROOT / "train_summary.json").read_text(encoding="utf-8"))
@@ -231,7 +235,7 @@ def main():
     meta_out = {
         "classes": classes,
         "inputSize": 416,
-        "modelFile": "./model/cards-yolo11n.onnx",
+        "modelFile": f"./model/{MODEL_FILE}",
         "precision": "fp16",
         "fileSizeBytes": dst_onnx.stat().st_size,
         "trainedLocally": True,
@@ -260,7 +264,7 @@ def main():
         },
         "onnxFormats": [b_fp32, b_fp16, b_int8],
         "deployedModel": {
-            "path": "./model/cards-yolo11n.onnx",
+            "path": f"./model/{MODEL_FILE}",
             "precision": "FP16",
             "inputSize": 416,
             "sizeBytes": dst_onnx.stat().st_size,

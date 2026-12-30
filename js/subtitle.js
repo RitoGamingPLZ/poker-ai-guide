@@ -39,15 +39,13 @@ export function numberToChinese(n) {
   return ones === 0 ? `${DIGITS_ZH[tens]}十` : `${DIGITS_ZH[tens]}十${DIGITS_ZH[ones]}`;
 }
 
+/** One phrase per card, e.g. ['七十八巴仙係黑桃煙士', '二十巴仙係黑桃四']. Cards at 0% are left out. */
+export function moviePhrases(top3) {
+  const shown = (top3 || []).slice(0, 3).filter((item) => item.percent > 0);
+  if (shown.length === 0) return ['睇唔到張牌', '請再影過'];
+  return shown.map((item) => `${numberToChinese(item.percent)}巴仙係${SUIT_HK[item.suit]}${RANK_HK[item.rank]}`);
+}
+
 export function formatMovieSubtitle(top3) {
-  if (!Array.isArray(top3) || top3.length === 0) {
-    return '電腦偵測唔到啤牌，請調校角度再試';
-  }
-  const phrases = top3.slice(0, 3).map((item, idx) => {
-    const pctText = numberToChinese(item.percent);
-    const cardText = `${SUIT_HK[item.suit] || ''}${RANK_HK[item.rank] || item.rank}`;
-    const verb = idx === 0 ? '係' : '係';
-    return `${pctText}巴仙${verb}${cardText}`;
-  });
-  return phrases.join('，');
+  return moviePhrases(top3).join('，');
 }

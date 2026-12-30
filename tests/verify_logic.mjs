@@ -3,13 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { renderCardSvg, normalizeCardCode } from '../js/cardRenderer.js';
+import { renderCard, normalizeCardCode } from '../js/cardRenderer.js';
 import { renderPieSvg } from '../js/pieRenderer.js';
 import {
   computeTop3Probabilities,
   decodeYoloOutput,
   iou,
 } from '../js/detector.js';
+import { pickLanguage } from '../js/i18n.js';
 import { formatMovieSubtitle, numberToChinese } from '../js/subtitle.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -23,15 +24,10 @@ let cardCount = 0;
 for (const r of RANKS) {
   for (const s of SUITS) {
     const code = `${r}${s}`;
-    const svg = renderCardSvg(code, { className: 'movie-card-svg' });
-    assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>'), `Invalid SVG wrapper for ${code}`);
-    assert.ok(svg.includes(`data-card="${code}"`), `Missing data-card for ${code}`);
-    assert.ok(svg.includes(`>${r}</text>`), `Missing rank text ${r} for ${code}`);
-    assert.ok(!svg.includes('NaN'), `NaN found in SVG for ${code}`);
-    assert.ok(!svg.includes('undefined'), `undefined found in SVG for ${code}`);
-    if (code === 'AS') {
-      assert.ok(svg.includes('stroke-dasharray="2.1 1.4"'), 'AS should include ornate filigree ring');
-    }
+    const src = renderCard(code).match(/src="([^"]+)"/)[1];
+    const png = fs.readFileSync(path.join(ROOT, src));
+    assert.equal(png.toString('latin1', 1, 4), 'PNG', `Not a PNG: ${src}`);
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [71, 96], `Wrong size: ${src}`);
     cardCount += 1;
   }
 }
@@ -39,7 +35,7 @@ for (const r of RANKS) {
 assert.equal(normalizeCardCode('10c').code, '10C');
 assert.equal(normalizeCardCode(' 0S ').code, '10S');
 assert.equal(normalizeCardCode('TS').code, '10S');
-assert.equal(normalizeCardCode('invalid').code, 'AS');
+assert.throws(() => normalizeCardCode('invalid'), /Unknown card code/);
 console.log(`   PASS: ${cardCount}/52 cards + normalization edge cases OK`);
 
 console.log('2) Testing pieRenderer across percentages & all 3 row styles...');
@@ -50,11 +46,10 @@ for (let row = 0; row < 3; row++) {
     assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>'), `Invalid SVG for row=${row} pct=${pct}`);
     assert.ok(svg.includes(`data-percent="${pct}"`), `Missing data-percent for ${pct}`);
     assert.ok(svg.includes('shape-rendering="crispEdges"'), 'Missing crispEdges pixel text group');
-    assert.ok(svg.includes('<rect '), 'Missing pixel bitmap rects');
     assert.ok(!svg.includes('NaN'), `NaN found in pie SVG row=${row} pct=${pct}`);
     assert.ok(!svg.includes('Infinity'), `Infinity found in pie SVG row=${row} pct=${pct}`);
-    if (pct === 0) assert.ok(svg.includes('fill="#ba332b"'));
-    if (pct === 100) assert.ok(svg.includes('fill="#1f4cc9"'));
+    if (pct === 0) assert.ok(svg.includes('fill="#bf302f"'));
+    if (pct === 100) assert.ok(svg.includes('fill="#2450c4"'));
   }
 }
 console.log(`   PASS: ${testPercents.length * 3} pie chart combinations OK`);
@@ -71,6 +66,8 @@ const sub = formatMovieSubtitle([
 ]);
 assert.equal(sub, '七十八巴仙係黑桃煙士，二十巴仙係黑桃四，五巴仙係黑桃十');
 console.log(`   PASS: "${sub}"`);
+
+assert.equal(formatMovieSubtitle([{ rank: 'A', suit: 'S', percent: 99 }, { rank: '7', suit: 'S', percent: 0 }]), '九十九巴仙係黑桃煙士');
 
 console.log('4) Testing detector pure helpers (computeTop3Probabilities & decodeYoloOutput)...');
 const classesMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'model', 'classes.json'), 'utf8'));
@@ -103,6 +100,12 @@ const top3Sharp = computeTop3Probabilities(sharpScores, classes);
 assert.equal(top3Sharp[0].code, 'KH');
 assert.equal(top3Sharp[0].percent, 94);
 assert.ok(top3Sharp.reduce((a, b) => a + b.percent, 0) <= 100);
+
+// A weak read stays weak: runner-ups must never be inflated to fill up to 100%
+const weak = new Float32Array(52);
+weak[idxKH] = 0.3;
+weak[idxAS] = 0.012;
+assert.deepEqual(computeTop3Probabilities(weak, classes).map((t) => t.percent), [30, 1, 0]);
 
 // Case C: Synthetic YOLO tensor [1, 56, 4] with:
 //   anchor 0: top-left AS corner
@@ -172,5 +175,29 @@ if (fs.existsSync(metricsPath)) {
 } else {
   console.log(`   PASS: ${manifest.length} samples OK`);
 }
+
+console.log('5b) Language choice and font coverage...');
+assert.equal(pickLanguage(['zh-HK', 'en']), 'zh');
+assert.equal(pickLanguage(['en-US', 'zh-TW']), 'zh', 'Chinese anywhere in the list wins');
+assert.equal(pickLanguage(['en-US', 'en']), 'en');
+assert.equal(pickLanguage(['fr-FR']), 'zh');
+const charset = new Set(fs.readFileSync(path.join(ROOT, 'fonts', 'charset.txt'), 'utf8'));
+const shown = ['i18n.js', 'subtitle.js'].map((f) => fs.readFileSync(path.join(ROOT, 'js', f), 'utf8')).join('');
+const uncovered = [...new Set(shown.match(/[\u3000-\u9fff\uff00-\uffef]/g))].filter((c) => !charset.has(c));
+assert.deepEqual(uncovered, [], 'Run scripts/build_fonts.py: characters missing from the web fonts');
+console.log('   PASS');
+
+console.log('6) Checking deployed files and benchmark...');
+assert.ok(fs.existsSync(path.join(ROOT, classesMeta.modelFile)), 'classes.json points at a missing model');
+const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+assert.ok(sw.includes(classesMeta.modelFile), 'sw.js does not cache the current model');
+for (const [, file] of sw.matchAll(/'(\.\/[^']+\.\w+)'/g)) {
+  assert.ok(fs.existsSync(path.join(ROOT, file)), `sw.js lists a missing file: ${file}`);
+}
+const bench = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'benchmark.json'), 'utf8'));
+for (const [rank, r] of Object.entries(bench.recallByRank)) {
+  assert.ok(r.recall > 0.5, `Model misses most cards of rank ${rank}: ${r.found}/${r.total}`);
+}
+console.log('   PASS');
 
 console.log('\nALL LOGIC TESTS PASSED!');

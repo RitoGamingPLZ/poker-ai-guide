@@ -6,7 +6,7 @@ Never attempts to bypass CAPTCHAs or anti-bot gates.
 Saves:
   - Curated gallery images -> samples/real/*.jpg
   - Combined gallery manifest -> samples/manifest.json
-  - Extra held-out evaluation images -> %TEMP%/poker-training/web_eval/*.jpg
+  - Extra held-out evaluation images -> %LOCALAPPDATA%/poker-ai-guide/poker-training/web_eval/*.jpg
 """
 
 import io
@@ -18,12 +18,14 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from poker_paths import DATA_ROOT
+
 from PIL import Image, ImageOps
 
 WORK_DIR = Path(__file__).resolve().parent.parent
 SAMPLES_DIR = WORK_DIR / "samples"
 REAL_DIR = SAMPLES_DIR / "real"
-TEMP_ROOT = Path(os.environ.get("TEMP", "/tmp")) / "poker-training"
+TEMP_ROOT = DATA_ROOT / "poker-training"
 WEB_EVAL_DIR = TEMP_ROOT / "web_eval"
 
 HEADERS = {
@@ -208,7 +210,7 @@ def main():
         old.unlink()
 
     pt_candidates = [
-        Path(os.environ.get("TEMP", "/tmp")) / "poker-model-export" / "yolo11n_playing_cards.pt",
+        DATA_ROOT / "poker-model-export" / "yolo11n_playing_cards.pt",
         TEMP_ROOT / "base_yolo11n.pt",
     ]
     model = None

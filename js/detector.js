@@ -7,11 +7,10 @@
 
 import { normalizeCardCode } from './cardRenderer.js';
 
-const DEFAULT_MODEL_URL = './model/cards-yolo11n.onnx';
 const DEFAULT_CLASSES_URL = './model/classes.json';
 const CONF_FLOOR = 0.08;
 const NMS_IOU_THRESHOLD = 0.45;
-const MAX_CLUSTERS = 10;
+const MAX_CLUSTERS = 40; // corners, not cards: each card can show up to four
 
 let ortPromise = null;
 let sessionPromise = null;
@@ -33,67 +32,20 @@ export function iou(boxA, boxB) {
 }
 
 /**
- * Convert raw 52-class confidence vector into Top-K integer probabilities summing to <= 100%.
- * Never fabricates cards: always uses real ranked neural network class scores.
+ * Top-K cards with the model's own scores as percentages. Scores are independent per card,
+ * so they are only scaled down when they add up to more than 100%. A weak 30% stays 30%.
  */
 export function computeTopProbabilities(classScores, classes, topK = 3) {
-  const ranked = [];
-  for (let i = 0; i < classes.length; i++) {
-    const score = Number(classScores[i]) || 0;
-    ranked.push({ index: i, code: classes[i], rawScore: score });
-  }
-  ranked.sort((a, b) => b.rawScore - a.rawScore);
-
-  const slice = ranked.slice(0, Math.min(topK, ranked.length));
-  if (slice.length === 0) return [];
-
-  // Use a gentle floor only for visual comparison when raw runner-ups are tiny positive values
-  const scores = slice.map((item) => Math.max(0, item.rawScore));
-  const sum = scores.reduce((acc, v) => acc + v, 0);
-
-  let percents;
-  if (sum <= 0) {
-    percents = slice.map(() => 0);
-  } else if (sum <= 1.0 && slice[0].rawScore <= 1.0 && scores.filter((s) => s > 0.01).length <= 1 && slice[0].rawScore >= 0.08) {
-    // High-certainty single spike: preserve top-1's honest confidence while keeping sum <= 100
-    const p0 = Math.min(99, Math.round(slice[0].rawScore * 100));
-    const remBudget = 100 - p0;
-    const tailSum = scores.slice(1).reduce((a, b) => a + b, 0);
-    if (tailSum > 0) {
-      percents = [p0];
-      let used = p0;
-      for (let i = 1; i < scores.length; i++) {
-        const share = Math.round((scores[i] / tailSum) * remBudget);
-        const clamped = Math.max(0, Math.min(100 - used, share));
-        percents.push(clamped);
-        used += clamped;
-      }
-    } else {
-      percents = slice.map((_, idx) => (idx === 0 ? p0 : 0));
-    }
-  } else {
-    // Proportional normalization across top-K so realistic partial-card ambiguity sums neatly to <= 100%
-    const exact = scores.map((s) => (s / sum) * 100);
-    percents = exact.map((e) => Math.floor(e));
-    let remainder = 100 - percents.reduce((a, b) => a + b, 0);
-    const byFrac = exact
-      .map((e, i) => ({ i, frac: e - Math.floor(e) }))
-      .sort((a, b) => b.frac - a.frac);
-    for (let k = 0; k < byFrac.length && remainder > 0; k++) {
-      percents[byFrac[k].i] += 1;
-      remainder -= 1;
-    }
-  }
-
-  return slice.map((item, idx) => {
-    const norm = parseCardCode(item.code);
-    return {
-      code: norm.code,
-      rank: norm.rank,
-      suit: norm.suit,
-      percent: percents[idx],
-      rawScore: Number(item.rawScore.toFixed(5)),
-    };
+  const top = classes
+    .map((code, i) => ({ code, rawScore: Number(classScores[i]) || 0 }))
+    .sort((a, b) => b.rawScore - a.rawScore)
+    .slice(0, topK);
+  const scale = 100 / Math.max(1, top.reduce((sum, t) => sum + t.rawScore, 0));
+  let left = 100;
+  return top.map(({ code, rawScore }) => {
+    const percent = Math.min(left, Math.round(rawScore * scale));
+    left -= percent;
+    return { ...parseCardCode(code), percent, rawScore: Number(rawScore.toFixed(5)) };
   });
 }
 
@@ -302,13 +254,9 @@ function preprocessImage(imageSource, inputSize, cropRect = null) {
   };
 }
 
-export function isModelReady() {
-  return Boolean(classesMeta && sessionPromise);
-}
-
 export async function getModelMetadata() {
   if (classesMeta) return classesMeta;
-  const resp = await fetch(DEFAULT_CLASSES_URL);
+  const resp = await fetch(DEFAULT_CLASSES_URL, { cache: 'no-cache' });
   if (!resp.ok) {
     throw new Error(`Failed to load model metadata (${resp.status}).`);
   }
@@ -319,10 +267,9 @@ export async function getModelMetadata() {
 export async function loadDetector(onProgress = () => {}) {
   if (!sessionPromise) {
     sessionPromise = (async () => {
-      onProgress('LOADING METADATA...');
       const meta = await getModelMetadata();
 
-      onProgress('LOADING WASM ENGINE...');
+      onProgress('loading');
       if (!ortPromise) {
         ortPromise = import('../vendor/ort/ort.wasm.min.mjs');
       }
@@ -332,14 +279,11 @@ export async function loadDetector(onProgress = () => {}) {
       ort.env.wasm.numThreads = 1; // No SharedArrayBuffer / COOP-COEP required on static mobile hosts
       ort.env.wasm.simd = true;
 
-      const sizeMb = meta.fileSizeBytes ? (meta.fileSizeBytes / (1024 * 1024)).toFixed(1) : '?';
-      onProgress(`LOADING MODEL (${sizeMb} MB)...`);
-      const modelUrl = meta.modelFile || DEFAULT_MODEL_URL;
+      const modelUrl = meta.modelFile;
       const session = await ort.InferenceSession.create(modelUrl, {
         executionProviders: ['wasm'],
         graphOptimizationLevel: 'all',
       });
-      onProgress('MODEL READY');
       return { ort, session, meta };
     })().catch((err) => {
       sessionPromise = null;
@@ -365,13 +309,13 @@ export async function analyzeCardImage(imageSource, onProgress = () => {}) {
     return { cards, prep };
   };
 
-  onProgress('ANALYZING FRAME...');
+  onProgress('reading');
   let { cards, prep } = await runPass(null);
   let usedZoomFallback = false;
 
   // Automatic 2x center zoom pass if no card found on full image (helps distant mobile photos)
   if (cards.length === 0) {
-    onProgress('ZOOMING CENTER 2X...');
+    onProgress('closer');
     const cw = Math.round(prep.origW * 0.5);
     const ch = Math.round(prep.origH * 0.5);
     const cx = Math.floor((prep.origW - cw) / 2);
@@ -387,7 +331,6 @@ export async function analyzeCardImage(imageSource, onProgress = () => {}) {
   return {
     detected: cards.length > 0,
     inferenceMs,
-    engine: `YOLO11n ONNX (${(meta.precision || 'fp32').toUpperCase()}, On-Device)`,
     origWidth: prep.origW,
     origHeight: prep.origH,
     usedZoomFallback,

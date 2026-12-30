@@ -1,225 +1,65 @@
-/**
- * Page 2 — Exact God of Gamblers II (賭俠) CRT Outcome Screen.
- */
-
-import { renderCardSvg } from './cardRenderer.js';
+/** Screen 2: the film's probability screen. Three rows of card, caption and pie. */
+import { renderCard } from './cardRenderer.js';
 import { renderPieSvg } from './pieRenderer.js';
-import { formatMovieSubtitle } from './subtitle.js';
-import { playBeep, playLockTone } from './audio.js';
+import { moviePhrases } from './subtitle.js';
+import { t } from './i18n.js';
+import { voice } from './voice.js';
 
-export function createResultView(container, callbacks) {
-  let lastResult = null;
-  let lastImageUrl = null;
-  let activeCardIndex = 0;
-  let showSubtitles = true;
-  let filmTypo = true; // Authentic 1990 movie prop typo ("precentage" on rows 2 & 3)
-  let animRaf = null;
+const COUNT_UP_MS = 540;
+
+export function createResultView(container, { onScanAgain }) {
+  let raf = 0;
 
   container.innerHTML = `
-    <div class="crt-bezel">
-      <div class="crt-screen" id="crt-screen">
-        <div class="movie-rows" id="movie-rows"></div>
-        <div class="crt-empty" id="crt-empty" hidden>
-          <h2>No Card Detected</h2>
-          <p>The surveillance camera could not locate a clear poker card or peeking corner. Move closer, improve lighting, or zoom in.</p>
-          <button type="button" class="btn-crt" id="empty-retry-btn">◀ SCAN AGAIN</button>
-        </div>
-        <div class="movie-subtitle" id="movie-subtitle"></div>
-      </div>
-    </div>
+    <div class="result">
+      <div class="rows" id="rows"></div>
+      <p class="subtitle" id="subtitle" lang="zh-HK"></p>
+      <button type="button" class="link again" id="again">${t.again}</button>
+    </div>`;
 
-    <div class="control-dock" aria-label="Analyzer controls">
-      <div class="dock-group">
-        <button id="dock-scan-again" type="button" class="dock-btn dock-btn--primary">◀ SCAN AGAIN</button>
-        <div id="dock-card-switcher" class="dock-group"></div>
-      </div>
-      <div class="dock-group">
-        <button id="dock-inspect" type="button" class="dock-btn">INSPECT</button>
-        <button id="dock-subtitles" type="button" class="dock-btn is-on">SUBTITLES: ON</button>
-        <button id="dock-typo" type="button" class="dock-btn is-on">FILM TYPO: ON</button>
-        <button id="dock-sound" type="button" class="dock-btn">SOUND: OFF</button>
-      </div>
-    </div>
-  `;
+  const $ = (sel) => container.querySelector(sel);
 
-  const elRows = container.querySelector('#movie-rows');
-  const elEmpty = container.querySelector('#crt-empty');
-  const elSubtitle = container.querySelector('#movie-subtitle');
-  const elRetryBtn = container.querySelector('#empty-retry-btn');
-  const elScanAgain = container.querySelector('#dock-scan-again');
-  const elSwitcher = container.querySelector('#dock-card-switcher');
-  const elInspect = container.querySelector('#dock-inspect');
-  const elSubToggle = container.querySelector('#dock-subtitles');
-  const elTypoToggle = container.querySelector('#dock-typo');
-  const elSoundToggle = container.querySelector('#dock-sound');
+  function render(top3) {
+    cancelAnimationFrame(raf);
+    $('#rows').innerHTML = top3.length
+      ? top3
+          .map(
+            (item, i) => `
+        <div class="row">
+          ${renderCard(item.code)}
+          <p class="row-caption" lang="en">The percentage of this card</p>
+          <div class="row-pie">${renderPieSvg(0, i)}</div>
+        </div>`
+          )
+          .join('')
+      : `<div class="none"><h1>${t.none}</h1><p>${t.noneHint}</p></div>`;
 
-  function getRowLabel(rowIndex) {
-    if (filmTypo && rowIndex > 0) {
-      return 'The precentage of this card';
-    }
-    return 'The percentage of this card';
-  }
+    const phrases = moviePhrases(top3);
+    $('#subtitle').innerHTML = phrases
+      .map((phrase, i, all) => `<span>${phrase}${i < all.length - 1 ? '，' : ''}</span>`)
+      .join('<wbr>');
 
-  function renderSwitcher() {
-    elSwitcher.innerHTML = '';
-    const cards = lastResult?.cards || [];
-    if (cards.length <= 1) return;
-    cards.forEach((card, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `dock-chip${idx === activeCardIndex ? ' is-active' : ''}`;
-      btn.textContent = `CARD ${idx + 1}: ${card.primaryCard}`;
-      btn.addEventListener('click', () => {
-        activeCardIndex = idx;
-        renderSwitcher();
-        renderActiveCard(true);
-      });
-      elSwitcher.appendChild(btn);
-    });
-  }
+    voice.speak(phrases.join('，'));
 
-  function cancelAnim() {
-    if (animRaf !== null) {
-      cancelAnimationFrame(animRaf);
-      animRaf = null;
-    }
-  }
-
-  function renderActiveCard(animate = true) {
-    cancelAnim();
-    const cards = lastResult?.cards || [];
-    if (!lastResult || !lastResult.detected || cards.length === 0) {
-      elRows.hidden = true;
-      elEmpty.hidden = false;
-      elSubtitle.textContent = formatMovieSubtitle([]);
-      elSubtitle.hidden = !showSubtitles;
-      elInspect.disabled = !lastImageUrl;
-      return;
-    }
-
-    elRows.hidden = false;
-    elEmpty.hidden = true;
-    elInspect.disabled = false;
-
-    const card = cards[Math.min(activeCardIndex, cards.length - 1)];
-    const top3 = card.top3 || [];
-
-    // Ensure exactly 3 visual rows in the classic movie format
-    elRows.innerHTML = top3
-      .slice(0, 3)
-      .map(
-        (item, idx) => `
-          <div class="movie-row" data-row="${idx}">
-            <div class="movie-card-slot">${renderCardSvg(item.code, { className: 'movie-card-svg' })}</div>
-            <div class="movie-caption">${getRowLabel(idx)}</div>
-            <div class="movie-pie-slot" id="pie-slot-${idx}">${renderPieSvg(animate ? 0 : item.percent, idx, { className: 'movie-pie-svg' })}</div>
-          </div>
-        `
-      )
-      .join('');
-
-    elSubtitle.textContent = formatMovieSubtitle(top3);
-    elSubtitle.hidden = !showSubtitles;
-
-    if (!animate) return;
-
-    const durationMs = 540;
-    const startTs = performance.now();
-    let lastBeepBucket = -1;
-
+    const pies = [...container.querySelectorAll('.row-pie')];
+    const start = performance.now();
     const tick = (now) => {
-      const t = Math.min(1, (now - startTs) / durationMs);
-      // Ease-out cubic so the numbers lock dramatically
-      const eased = 1 - Math.pow(1 - t, 3);
-      top3.slice(0, 3).forEach((item, idx) => {
-        const slot = elRows.querySelector(`#pie-slot-${idx}`);
-        if (slot) {
-          const currentPct = Math.round(item.percent * eased);
-          slot.innerHTML = renderPieSvg(currentPct, idx, { className: 'movie-pie-svg' });
-        }
-      });
-
-      if (callbacks.isSoundEnabled()) {
-        const bucket = Math.floor(t * 5);
-        if (bucket !== lastBeepBucket && t < 1) {
-          lastBeepBucket = bucket;
-          playBeep(620 + bucket * 95, 28, 0.02);
-        }
-      }
-
-      if (t < 1) {
-        animRaf = requestAnimationFrame(tick);
-      } else {
-        animRaf = null;
-        if (callbacks.isSoundEnabled()) {
-          playLockTone();
-        }
-      }
+      const t = Math.min(1, Math.max(0, (now - start) / COUNT_UP_MS));
+      const eased = 1 - (1 - t) ** 3;
+      pies.forEach((el, i) => (el.innerHTML = renderPieSvg(top3[i].percent * eased, i)));
+      if (t < 1) raf = requestAnimationFrame(tick);
     };
-
-    animRaf = requestAnimationFrame(tick);
+    if (pies.length) tick(matchMedia('(prefers-reduced-motion: reduce)').matches ? Infinity : start);
   }
 
-  function syncDockLabels() {
-    const soundOn = callbacks.isSoundEnabled();
-    elSubToggle.textContent = `SUBTITLES: ${showSubtitles ? 'ON' : 'OFF'}`;
-    elSubToggle.classList.toggle('is-on', showSubtitles);
-
-    elTypoToggle.textContent = `FILM TYPO: ${filmTypo ? 'ON' : 'OFF'}`;
-    elTypoToggle.classList.toggle('is-on', filmTypo);
-
-    elSoundToggle.textContent = `SOUND: ${soundOn ? 'ON' : 'OFF'}`;
-    elSoundToggle.classList.toggle('is-on', soundOn);
-  }
-
-  elRetryBtn.addEventListener('click', () => callbacks.onScanAgain());
-  elScanAgain.addEventListener('click', () => callbacks.onScanAgain());
-
-  elInspect.addEventListener('click', () => {
-    if (!lastResult) return;
-    const cards = lastResult.cards || [];
-    const active = cards[Math.min(activeCardIndex, Math.max(0, cards.length - 1))] || null;
-    callbacks.onInspect(lastResult, active, lastImageUrl);
-  });
-
-  elSubToggle.addEventListener('click', () => {
-    showSubtitles = !showSubtitles;
-    elSubtitle.hidden = !showSubtitles;
-    syncDockLabels();
-  });
-
-  elTypoToggle.addEventListener('click', () => {
-    filmTypo = !filmTypo;
-    Array.from(elRows.querySelectorAll('.movie-row')).forEach((row, idx) => {
-      const cap = row.querySelector('.movie-caption');
-      if (cap) cap.textContent = getRowLabel(idx);
-    });
-    syncDockLabels();
-  });
-
-  elSoundToggle.addEventListener('click', () => {
-    const next = !callbacks.isSoundEnabled();
-    callbacks.setSoundEnabled(next);
-    if (next) playBeep(980, 45, 0.03);
-    syncDockLabels();
-  });
-
-  syncDockLabels();
-
+  $('#again').addEventListener('click', onScanAgain);
   return {
-    show(result, snapshotDataUrl) {
-      lastResult = result;
-      lastImageUrl = snapshotDataUrl;
-      activeCardIndex = 0;
-      syncDockLabels();
-      renderSwitcher();
-      renderActiveCard(true);
+    show(result) {
+      render(result.cards[0]?.top3 || []); // strongest card first
     },
-    syncSound() {
-      syncDockLabels();
-    },
-    deactivate() {
-      cancelAnim();
+    stop() {
+      cancelAnimationFrame(raf);
+      voice.stop();
     },
   };
 }

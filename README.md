@@ -3,7 +3,7 @@
 A lightweight, mobile-first playing card analyzer (PWA) that recreates the iconic ***God of Gamblers II* (*賭俠*)** cyan CRT probability screen — powered by a **YOLO11n ONNX (FP16, 5.05 MB)** model fine-tuned on **localhost GPU** and hosted globally on **Cloudflare Workers Static Assets** at **$0/month**.
 
 - **Live App:** [`https://poker.alanchiu.net`](https://poker.alanchiu.net)
-- **Hosted Website:** Pure 2-page app (`#/scan` -> `#/result`) using the native Mobile Media Capture API (`<input type="file" capture="environment">` — zero camera permission popups!).
+- **Hosted Website:** Pure 2-page app (`#/scan` -> `#/result`) using the native Mobile Media Capture API (`<input type="file">` — zero camera permission popups!).
 - **This `README.md`:** Complete step-by-step educational build guide showing how the dataset was built, how the model was trained on a local **AMD Radeon RX 7800 XT** via ROCm 7.2.1, how it was packed for mobile browsers, and how it is hosted for free.
 
 ---
@@ -15,7 +15,7 @@ A lightweight, mobile-first playing card analyzer (PWA) that recreates the iconi
 |                         LOCALHOST TRAINING ($0)                       |
 |  Francesco Real Photos (HF) + Wikimedia Web Photos + Synthetic Peeks  |
 |    -> scripts/prepare_dataset.py   (teacher-verified corner labels)   |
-|    -> scripts/train_local.py       (RX 7800 XT ROCm 7.2.1, 30 epochs) |
+|    -> scripts/train_local.py       (RX 7800 XT ROCm 7.2.1, 60 epochs) |
 |    -> scripts/pack_model.py        (FP16 ONNX 5.05 MB + benchmark)    |
 +---------------------------------+-------------------------------------+
                                   |
@@ -47,7 +47,7 @@ A lightweight, mobile-first playing card analyzer (PWA) that recreates the iconi
 | Asset | Role | Size | Limit Margin |
 | :--- | :--- | ---: | :--- |
 | `vendor/ort/ort-wasm-simd-threaded.wasm` | Local WASM inference engine | 12.08 MiB | 48% of 25 MiB |
-| `model/cards-yolo11n.onnx` | Local-trained 52-class FP16 model | 5.05 MiB | 20% of 25 MiB |
+| `model/cards-yolo11n-v2.onnx` | Local-trained 52-class FP16 model | 5.05 MiB | 20% of 25 MiB |
 | `samples/` (3 studio/peek + 6 real web photos) | 3×3 demo gallery | ~0.78 MiB | 3% of 25 MiB |
 | `js/`, `css/`, `index.html`, `sw.js` | Pure app & CRT SVG renderers | ~0.08 MiB | <1% of 25 MiB |
 
@@ -87,7 +87,7 @@ In *God of Gamblers II* (*賭俠*), a hidden camera peeks at the corner of a car
 
 ## Module 2 — Collecting Real Datasets & Diverse Web Samples
 
-We combined **three complementary data sources** (all temp datasets stay in `%TEMP%\poker-training` so git stays clean):
+We combined **three complementary data sources** (all temp datasets stay in `%LOCALAPPDATA%\poker-ai-guide\poker-training` so git stays clean):
 
 1. **Real photographed poker cards (`Francesco/poker-cards-cxcvz` on HuggingFace):** 1,285 photos across all 52 cards (964 train / 193 val / 128 held-out test).
 2. **Open-license real web photos (`scripts/download_web_samples.py`):** Fetched via Wikimedia Commons & Openverse public APIs (zero CAPTCHAs, clean attribution) for realistic multi-card hands and varied angles.
@@ -96,12 +96,13 @@ We combined **three complementary data sources** (all temp datasets stay in `%TE
 ### Why Teacher-Verified Corner Labels Matter
 
 - `Francesco/poker-cards-cxcvz` labels the *entire card rectangle*, whereas the MIT YOLO11n base weights detect the *small corner index* (`rank + suit`).
+- **The dataset ships with wrong names.** Its labels for ranks 10, 2, 3, 4 and 5 are shifted by two classes (a box named `2 Trefoils` holds a 3♥). `prepare_dataset.py` corrects them (`LABEL_FIX`). Without that, the teacher check silently throws those cards away and the model learns to ignore them, so the script now stops if any card has too few real boxes.
 - Mixing full-card boxes with corner-index boxes confuses the localization head.
 - `scripts/prepare_dataset.py` runs the base teacher checkpoint on each real photo and **accepts only corner detections whose predicted class strictly matches a human ground-truth card label AND whose center lies inside that exact card's bounding box**.
 
 **Resulting Dataset (`52/52` class coverage):**
-- Real train: **881 photos** (`5,242` corner boxes)
-- Real val: **167 photos** (`974` corner boxes)
+- Real train: **938 photos** (`8,937` corner boxes)
+- Real val: **188 photos** (`1,691` corner boxes)
 - Real held-out test: **128 photos** (human ground-truth card labels for unbiased Base vs Trained evaluation)
 - Synthetic peeking-corner train: **364 images** (`524` boxes)
 - Synthetic peeking-corner val: **52 images** (`73` boxes)
@@ -110,19 +111,19 @@ We combined **three complementary data sources** (all temp datasets stay in `%TE
 
 ## Module 3 — Training Locally on Windows 11 GPU (AMD Radeon RX 7800 XT)
 
-We trained locally on an **AMD Radeon RX 7800 XT (16 GB VRAM)** using AMD's official **ROCm 7.2.1** Windows wheels (isolated in `%TEMP%\poker-rocm-venv`).
+We trained locally on an **AMD Radeon RX 7800 XT (16 GB VRAM)** using AMD's official **ROCm 7.2.1** Windows wheels (isolated in `%LOCALAPPDATA%\poker-ai-guide\poker-rocm-venv`).
 
 ### Windows ROCm 7.2.1 Setup (RDNA 3 / `gfx1101`)
 
 ```powershell
 # 1. Create Python 3.12 venv and install base dependencies + ultralytics (--no-deps)
-uv venv $env:TEMP\poker-rocm-venv --python 3.12
-uv pip install --python $env:TEMP\poker-rocm-venv\Scripts\python.exe pip numpy pillow opencv-python pyyaml scipy matplotlib psutil requests tqdm polars onnx onnxslim onnxruntime onnxconverter-common
-uv pip install --python $env:TEMP\poker-rocm-venv\Scripts\python.exe --no-deps ultralytics ultralytics-thop
+uv venv $env:LOCALAPPDATA\poker-ai-guide\poker-rocm-venv --python 3.12
+uv pip install --python $env:LOCALAPPDATA\poker-ai-guide\poker-rocm-venv\Scripts\python.exe pip numpy pillow opencv-python pyyaml scipy matplotlib psutil requests tqdm polars onnx onnxslim onnxruntime onnxconverter-common
+uv pip install --python $env:LOCALAPPDATA\poker-ai-guide\poker-rocm-venv\Scripts\python.exe --no-deps ultralytics ultralytics-thop
 
 # 2. Install AMD's official Windows ROCm 7.2.1 wheels via pip (--no-deps)
 $base = "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1"
-& $env:TEMP\poker-rocm-venv\Scripts\python.exe -m pip install --no-deps `
+& $env:LOCALAPPDATA\poker-ai-guide\poker-rocm-venv\Scripts\python.exe -m pip install --no-deps `
   "$base/rocm_sdk_core-7.2.1-py3-none-win_amd64.whl" `
   "$base/rocm_sdk_libraries_custom-7.2.1-py3-none-win_amd64.whl" `
   "$base/torch-2.9.1%2Brocm7.2.1-cp312-cp312-win_amd64.whl" `
@@ -139,28 +140,28 @@ $base = "https://repo.radeon.com/rocm/windows/rocm-rel-7.2.1"
 
 ```powershell
 $env:POKER_REQUIRE_GPU = "1"
-$env:POKER_EPOCHS = "30"
+$env:POKER_EPOCHS = "60"
 $env:POKER_BATCH = "64"
 $env:POKER_CACHE = "ram"
-& $env:TEMP\poker-rocm-venv\Scripts\python.exe scripts\train_local.py
+& $env:LOCALAPPDATA\poker-ai-guide\poker-rocm-venv\Scripts\python.exe scripts\train_local.py
 ```
 
 ### Real Observed Training Results (`data/training-metrics.json`)
 
 - **Hardware:** `AMD Radeon RX 7800 XT (ROCm 7.2.53211)` — native HIP (`cudnn=False`, AMP FP16)
-- **Duration:** **269.0 s (~4.5 min)** for **30 epochs** (`imgsz=416`, `batch=64`, `cache="ram"`)
-- **Peak VRAM:** **3.94 GB** / 16 GB (GPU validation inference: **1.5 ms/image**)
-- **Best Validation Epoch (Epoch 29):** **`mAP@50 = 94.3%`**, **`mAP@50-95 = 84.2%`**, Precision `80.2%`, Recall `93.4%`
+- **Duration:** 435 s for 60 epochs, peak VRAM 3.96 GB
+- **Best validation epoch (60):** mAP@50 90.9%, mAP@50-95 79.4%. Validation labels come from the base model, so treat this as a training signal, not as accuracy.
 
-| Benchmark | Base YOLO11n (MIT) | Local RX 7800 XT Model | Change |
+**Accuracy**, from `scripts/benchmark_model.py`: the shipped ONNX file on 128 held-out photos (555 cards, human labels with the naming bug corrected), at 25% confidence:
+
+| | Base YOLO11n | First training run (wrong labels) | Shipped |
 | :--- | ---: | ---: | ---: |
-| **128 Held-Out Real Photos — Recall** | 34.0% | **54.8%** | **+20.8 pts** |
-| **128 Held-Out Real Photos — Precision** | 47.6% | **100.0%** (0 FP vs 204) | **+52.4 pts** |
-| **128 Held-Out Real Photos — F1** | 39.7% | **70.8%** | **+31.1 pts** |
-| **Peeking Corner Homage (`A♠`)** | 60.1% | **91.8%** | **+31.7 pts** |
-| **Independent Web Eval Photo (`eval-01-as`)** | 0/1 | **1/1** | **+100%** |
+| Cards found (recall) | 53.3% | 52.4% | **83.8%** |
+| Reads that are right (precision) | 76.1% | 100% | **100.0%** |
+| Photos with every card found | 14.1% | 0% | **56.2%** |
+| Ranks 2, 3, 4, 5 and 10 | works | **about 0%** | works |
 
-> **Real-World Class-Imbalance Lesson:** Francesco's real dataset has fewer `2–5` cards than `6–A`, so recall on rare low-rank cards (such as `4S` on a hand-held web photo) can dip even as overall real-photo F1 jumps +31.1 pts. Adding more real `2–5` photos or oversampling rare classes is the natural next upgrade.
+The test photos come from the same source as the training photos (same decks, similar tables), so expect lower numbers on unfamiliar decks. Weakest ranks: 5 (71.4%), 4 (79.1%) and K (81.4%), measured at the app's 8% floor.
 
 ### Typical Training Time Comparison (`YOLO11n`, `416×416`)
 
@@ -177,16 +178,16 @@ $env:POKER_CACHE = "ram"
 Mobile browsers run **ONNX** via **`onnxruntime-web@1.21.0`** (`vendor/ort/`).
 
 ```powershell
-& $env:TEMP\poker-rocm-venv\Scripts\python.exe scripts\pack_model.py
+& $env:LOCALAPPDATA\poker-ai-guide\poker-rocm-venv\Scripts\python.exe scripts\pack_model.py
 ```
 
 ### Real Export Benchmark: FP32 vs FP16 vs INT8
 
 | Format | Size | Avg CPU | Sample Match | WASM Ops | Recommendation |
 | :--- | ---: | ---: | :---: | :--- | :--- |
-| **FP32 (`416×416`)** | 10.01 MB | 8.2 ms | 5/6 | Safe ops | Fast, but 2× larger download |
-| **FP16 (`416×416`, `keep_io_types=True`)** | **5.05 MB** | **7.7 ms** | **5/6** | **Safe ops** | **DEPLOYED** — half the bytes, fastest, identical accuracy |
-| **Dynamic INT8 (`416×416`)** | 2.74 MB | 18.3 ms | 4/6 | `ConvInteger`, `DynamicQuantizeLinear` | Slower, lower accuracy, unsafe WASM ops |
+| **FP32 (`416×416`)** | 10.01 MB | 8.8 ms | 4/6 | Safe ops | Fast, but 2× larger download |
+| **FP16 (`416×416`, `keep_io_types=True`)** | **5.05 MB** | **8.2 ms** | **4/6** | **Safe ops** | **DEPLOYED** — half the bytes, same accuracy |
+| **Dynamic INT8 (`416×416`)** | 2.74 MB | 17.0 ms | 4/6 | `ConvInteger`, `DynamicQuantizeLinear` | Slower, unsafe WASM ops |
 
 ### Two Crucial `onnxruntime-web` Browser Gotchas
 
@@ -200,16 +201,13 @@ Mobile browsers run **ONNX** via **`onnxruntime-web@1.21.0`** (`vendor/ort/`).
 
 ## Module 5 — Mobile-First PWA & Exact Movie CRT UI
 
-- **Mobile Media Capture API (No Camera Permission Popup!):** Instead of calling `getUserMedia()` (which asks for live stream permissions and fails on plain LAN HTTP), `#/scan` uses native HTML5 inputs:
-  - **TAKE PHOTO:** `<input type="file" accept="image/*" capture="environment">` — launches the phone's real camera app with autofocus/macro and immediately analyzes the shot.
-  - **UPLOAD PHOTO:** `<input type="file" accept="image/*">` — opens the photo library or desktop file picker (plus drag-and-drop).
-- **Exact *God of Gamblers II* Outcome (`#/result`):**
-  - Bright aqua/cyan CRT screen (`#6fd3dd`) with subtle scanlines & monitor bezel
-  - All 52 hand-crafted vintage SVG cards (`js/cardRenderer.js`, including the ornate filigree `A♠`, `4♠`, condensed-10 `10♠`, and court cards)
-  - Blue (`#1f4cc9`) / Red (`#ba332b`) SVG pie charts with chunky 8-bit yellow pixel digits (`#ddd068`, `js/pieRenderer.js`)
-  - Toggleable HK Cantonese/Traditional Chinese subtitles (`js/subtitle.js`), authentic `"precentage"` prop typo (`FILM TYPO`), optional Web Audio CRT beeps (`SOUND`), multi-card switcher pills, and bounding-box `INSPECT` overlay
+- **Mobile Media Capture API (No Camera Permission Popup!):** Instead of calling `getUserMedia()` (which asks for live stream permissions and fails on plain LAN HTTP), `#/scan` uses a native file input:
+  - One button, `<input type="file" accept="image/*">`: the phone itself offers camera or photo library. Drag and drop works on desktop.
+- **The film's screen (`#/result`):** full-screen blue, three rows of card, caption and pie, 71×96 pixel-art card images (`cards/`), bitmap digits (`js/pixelFont.js`) and subtitles that wrap between phrases. With several cards in a photo, it shows the one the model is surest of.
+- **Old television (`js/crt.js`, `css/base.css`):** static, scanlines, a slow rolling band, and a coloured dent where you press the glass. The noise is one 128px tile moved by CSS, and it holds still for people who ask for reduced motion.
+- **Language and lettering:** Traditional Chinese by default, English only when the browser lists English and no Chinese (`js/i18n.js`). After changing Chinese text, run `scripts/build_fonts.py` to rebuild the small web fonts.
+- **Voice (`js/voice.js`):** the subtitle is read in Cantonese by the device's own speech engine. It plays once with each result, with no audio controls. Silent where the device has no Hong Kong voice.
 - **Offline PWA (`sw.js`):** Caches the ONNX weights, WASM runtime, and 3×3 sample grid locally after first visit.
-- **Optional BYOK Cloud Fallback (`js/cloudFallback.js`):** Toggle Gemini 2.5 Flash-Lite inside `⚙ Settings` using your own API key (stored only in `localStorage`, OFF by default; images resized to 512px JPEG).
 
 ---
 
@@ -246,17 +244,21 @@ npx --yes wrangler@4 deploy
 
 ```text
 index.html                  # App shell (2 pages: #/scan, #/result)
-manifest.webmanifest, sw.js # PWA install + offline caching (gogi-card-ai-v4)
+manifest.webmanifest, sw.js # PWA install + offline caching (gogi-card-ai-v5)
 _headers, wrangler.jsonc    # Cloudflare Workers Static Assets & custom domain
 css/                        # base.css, scan.css, result.css
-js/                         # app.js, scanView.js, resultView.js, detector.js,
-                            # cardRenderer.js, pieRenderer.js, subtitle.js, audio.js,
-                            # cloudFallback.js
-model/                      # cards-yolo11n.onnx (5.05 MB FP16), classes.json
+js/                         # app.js, scanView.js, resultView.js, detector.js, crt.js, voice.js,
+                            # cardRenderer.js, pieRenderer.js, pixelFont.js,
+                            # subtitle.js, i18n.js
+cards/                      # 52 card images, 71x96 PNG (sources in cards/README.md)
+fonts/                      # Subset web fonts (OFL)
+model/                      # cards-yolo11n-v2.onnx (5.05 MB FP16), classes.json
 vendor/ort/                 # Local onnxruntime-web@1.21.0 SIMD WASM runtime
 samples/                    # 3 studio/peek + 6 real Wikimedia Commons photos + manifest
-data/training-metrics.json  # Saved localhost RX 7800 XT 30-epoch training & ONNX logs
+data/benchmark.json         # Shipped model on held-out photos (scripts/benchmark_model.py)
+data/training-metrics.json  # Saved localhost RX 7800 XT 60-epoch training & ONNX logs
 scripts/                    # download_web_samples.py, prepare_dataset.py, train_local.py,
-                            # pack_model.py, build_dist.mjs, run_*.ps1, deploy_cf.ps1
+                            # pack_model.py, benchmark_model.py, poker_paths.py, build_fonts.py,
+                            # build_dist.mjs, node.ps1, run_*.ps1, deploy_cf.ps1
 tests/verify_logic.mjs      # Automated unit checks (52 cards, 24 pies, YOLO, manifest)
 ```

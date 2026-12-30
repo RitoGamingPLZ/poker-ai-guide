@@ -1,11 +1,11 @@
 {
   "name": "賭俠 AI 牌面分析儀 — Card Probability Analyzer",
   "short_name": "賭俠 AI",
-  "description": "Lightweight on-device playing card AI analyzer with the exact God of Gamblers II CRT probability screen.",
+  "description": "Reads a playing card from a photo, on your device.",
   "start_url": "./index.html#/scan",
   "display": "standalone",
-  "background_color": "#0b1016",
-  "theme_color": "#0b1016",
+  "background_color": "#62bfce",
+  "theme_color": "#62bfce",
   "orientation": "portrait-primary",
   "icons": [
     {

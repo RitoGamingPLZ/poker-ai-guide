@@ -5,13 +5,15 @@ import sys
 import urllib.request
 from pathlib import Path
 
+from poker_paths import DATA_ROOT
+
 MODEL_URL = (
     "https://huggingface.co/shrimantasatpati/yolov11_playing_cards_detection/"
     "resolve/main/detect/yolo11n_playing_cards/weights/best.pt"
 )
 WORK_DIR = Path(__file__).resolve().parent.parent
 MODEL_DIR = WORK_DIR / "model"
-TEMP_DIR = Path(os.environ.get("TEMP", "/tmp")) / "poker-model-export"
+TEMP_DIR = DATA_ROOT / "poker-model-export"
 PT_PATH = TEMP_DIR / "yolo11n_playing_cards.pt"
 
 
