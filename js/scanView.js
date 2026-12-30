@@ -5,6 +5,10 @@
 import { t } from './i18n.js';
 import { voice } from './voice.js';
 
+// Android 14+ opens the gallery, with no camera, when only images are accepted. A made-up extra type
+// brings back the chooser with both. iPhones already offer both.
+const ACCEPT = /Android/i.test(navigator.userAgent) ? 'image/*,android/allowCamera' : 'image/*';
+
 export function createScanView(container, { onAnalyze }) {
   let busy = false;
   let photoUrl = null;
@@ -18,7 +22,7 @@ export function createScanView(container, { onAnalyze }) {
       <section class="ask">
         <h1>${t.ask}</h1>
         <p id="status" role="status">${t.hint}</p>
-        <label class="add"><input id="photo" type="file" accept="image/*" />${t.add}</label>
+        <label class="add"><input id="photo" type="file" accept="${ACCEPT}" />${t.add}</label>
       </section>
 
       <section class="samples" aria-label="${t.sampleAlt}">
