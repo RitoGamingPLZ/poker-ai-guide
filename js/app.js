@@ -72,4 +72,13 @@ for (const font of ['1em Film', '1em "Film Subtitle"']) document.fonts.load(font
   voice.preload();
 });
 
+// Count visits to the GitHub Pages copy. Cloudflare adds the same script to poker.alanchiu.net by itself.
+if (location.hostname === 'ritogamingplz.github.io') {
+  const beacon = document.createElement('script');
+  beacon.type = 'module';
+  beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  beacon.dataset.cfBeacon = '{"token": "91bf82dd0571479291693012d95e6bee"}'; // public, not a secret
+  document.body.append(beacon);
+}
+
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
