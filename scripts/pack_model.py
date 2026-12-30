@@ -8,6 +8,7 @@ import datetime
 import json
 import os
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -24,7 +25,8 @@ MODEL_DIR = WORK_DIR / "model"
 DATA_DIR = WORK_DIR / "data"
 SAMPLES_DIR = WORK_DIR / "samples"
 # Rename on every retrain: browsers cache the old file for a week
-MODEL_FILE = "cards-yolo11n-v2.onnx"
+MODEL_FILE = "cards-yolo11n-v2.ort"
+ORT_CONFIG_FILE = WORK_DIR / "scripts" / "yolo11n-ort.config"
 TEMP_ROOT = DATA_ROOT / "poker-training"
 BASE_PT = TEMP_ROOT / "base_yolo11n.pt"
 TRAINED_PT = TEMP_ROOT / "runs" / "local_cards" / "weights" / "best.pt"
@@ -151,6 +153,35 @@ def benchmark_onnx_variant(path: Path, label: str, classes: list[str], sample_im
     }
 
 
+def _parse_ops_config(path: Path) -> set[tuple[str, int, str]]:
+    ops = set()
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        domain, opset, ops_str = line.split(";", 2)
+        opset_i = int(opset)
+        buf, depth = [], 0
+        items = []
+        for ch in ops_str:
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+            if ch == "," and depth == 0:
+                items.append("".join(buf).strip())
+                buf = []
+            else:
+                buf.append(ch)
+        if buf:
+            items.append("".join(buf).strip())
+        for item in items:
+            if item:
+                op_name = item.split("{", 1)[0].strip()
+                ops.add((domain, opset_i, op_name))
+    return ops
+
+
 def main():
     import torch
     if os.name == "nt" and getattr(torch.version, "hip", None):
@@ -222,11 +253,43 @@ def main():
     b_fp16["selected"] = True
     b_int8 = benchmark_onnx_variant(int8_path, "INT8 Dynamic (416×416)", classes, sample_imgs)
 
-    # Pack FP16 into workspace model/
+    # Convert FP16 ONNX -> Runtime-optimized .ort (keeps FP16 weights intact for minimal ORT WASM)
+    ort_export_dir = export_dir / "ort_runtime"
+    if ort_export_dir.exists():
+        shutil.rmtree(ort_export_dir)
+    ort_export_dir.mkdir(parents=True, exist_ok=True)
+    print("[pack] Converting FP16 ONNX -> Runtime-optimized ORT format (type reduction enabled)...")
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "onnxruntime.tools.convert_onnx_models_to_ort",
+            str(fp16_path),
+            "--output_dir",
+            str(ort_export_dir),
+            "--optimization_style",
+            "Runtime",
+            "--enable_type_reduction",
+        ],
+        check=True,
+    )
+    ort_path = ort_export_dir / "local_416_fp16.with_runtime_opt.ort"
+    gen_configs = list(ort_export_dir.glob("*.config"))
+    if ORT_CONFIG_FILE.exists() and gen_configs:
+        allowed_ops = _parse_ops_config(ORT_CONFIG_FILE)
+        needed_ops = _parse_ops_config(gen_configs[0])
+        missing_ops = sorted(needed_ops - allowed_ops)
+        if missing_ops:
+            raise RuntimeError(
+                f"Model requires operators not compiled into vendor/ort/min-v1: {missing_ops}. "
+                "Update scripts/yolo11n-ort.config and rebuild with scripts/build_minimal_ort.ps1."
+            )
+
+    # Pack FP16 .ort into workspace model/
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    dst_onnx = MODEL_DIR / MODEL_FILE
-    shutil.copy2(fp16_path, dst_onnx)
+    dst_model = MODEL_DIR / MODEL_FILE
+    shutil.copy2(ort_path, dst_model)
 
     train_summary = json.loads((TEMP_ROOT / "train_summary.json").read_text(encoding="utf-8"))
     dataset_stats = json.loads((TEMP_ROOT / "dataset_stats.json").read_text(encoding="utf-8"))
@@ -236,8 +299,9 @@ def main():
         "classes": classes,
         "inputSize": 416,
         "modelFile": f"./model/{MODEL_FILE}",
+        "format": "ort",
         "precision": "fp16",
-        "fileSizeBytes": dst_onnx.stat().st_size,
+        "fileSizeBytes": dst_model.stat().st_size,
         "trainedLocally": True,
         "epochs": train_summary["hyperparams"]["epochs"],
         "mAP50": best_epoch.get("mAP50"),
@@ -250,6 +314,11 @@ def main():
     }
     (MODEL_DIR / "classes.json").write_text(json.dumps(meta_out, indent=2), encoding="utf-8")
 
+    existing_metrics = (
+        json.loads((DATA_DIR / "training-metrics.json").read_text(encoding="utf-8"))
+        if (DATA_DIR / "training-metrics.json").exists()
+        else {}
+    )
     metrics_out = {
         "generatedAtUtc": meta_out["packedAtUtc"],
         "hardware": train_summary["hardware"],
@@ -263,17 +332,20 @@ def main():
             "webEvalSamples": {"base": base_web, "localTrained": trained_web} if trained_web else None,
         },
         "onnxFormats": [b_fp32, b_fp16, b_int8],
-        "deployedModel": {
-            "path": f"./model/{MODEL_FILE}",
-            "precision": "FP16",
-            "inputSize": 416,
-            "sizeBytes": dst_onnx.stat().st_size,
-            "sizeMB": round(dst_onnx.stat().st_size / (1024 * 1024), 2),
-        },
+    }
+    if "wasmRuntime" in existing_metrics:
+        metrics_out["wasmRuntime"] = existing_metrics["wasmRuntime"]
+    metrics_out["deployedModel"] = {
+        "path": f"./model/{MODEL_FILE}",
+        "format": "ort",
+        "precision": "FP16",
+        "inputSize": 416,
+        "sizeBytes": dst_model.stat().st_size,
+        "sizeMB": round(dst_model.stat().st_size / (1024 * 1024), 2),
     }
     (DATA_DIR / "training-metrics.json").write_text(json.dumps(metrics_out, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    print(f"\n[pack] Packed locally-trained FP16 ONNX -> {dst_onnx} ({meta_out['fileSizeBytes'] / (1024*1024):.2f} MB)")
+    print(f"\n[pack] Packed locally-trained FP16 ORT model -> {dst_model} ({meta_out['fileSizeBytes'] / (1024*1024):.2f} MB)")
     print(f"[pack] Updated -> {MODEL_DIR / 'classes.json'}")
     print(f"[pack] Wrote   -> {DATA_DIR / 'training-metrics.json'}")
     for row in [b_fp32, b_fp16, b_int8]:

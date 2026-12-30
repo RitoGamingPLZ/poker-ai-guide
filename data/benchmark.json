@@ -1,5 +1,5 @@
 {
-  "model": "cards-yolo11n-v2.onnx",
+  "model": "cards-yolo11n-v2.ort",
   "testPhotos": 128,
   "testCards": 555,
   "appConfidenceFloor": 0.08,

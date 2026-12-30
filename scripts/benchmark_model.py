@@ -86,13 +86,15 @@ def score(preds, items, threshold):
 
 
 def main():
+    meta = json.loads((ROOT / "model/classes.json").read_text("utf-8"))
+    default_model = ROOT / meta.get("modelFile", "model/cards-yolo11n-v2.ort").lstrip("./")
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", action="store_true")
-    ap.add_argument("--model", type=Path, default=ROOT / "model/cards-yolo11n-v2.onnx")
+    ap.add_argument("--model", type=Path, default=default_model)
     ap.add_argument("--out", type=Path, default=ROOT / "data/benchmark.json")
     args = ap.parse_args()
 
-    classes = json.loads((ROOT / "model/classes.json").read_text("utf-8"))["classes"]
+    classes = meta["classes"]
     items = json.loads(MANIFEST.read_text("utf-8"))
     paths = [DATASET / "test" / i["file"] for i in items]
     images = [Image.open(p).convert("RGB") for p in paths]

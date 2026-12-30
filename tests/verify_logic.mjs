@@ -189,6 +189,10 @@ console.log('   PASS');
 
 console.log('6) Checking deployed files and benchmark...');
 assert.ok(fs.existsSync(path.join(ROOT, classesMeta.modelFile)), 'classes.json points at a missing model');
+const minWasmPath = path.join(ROOT, 'vendor', 'ort', 'min-v1', 'ort-wasm-simd-threaded.wasm');
+assert.ok(fs.existsSync(minWasmPath), 'Missing custom minimal WASM binary');
+const minWasmBytes = fs.statSync(minWasmPath).size;
+assert.ok(minWasmBytes < 2 * 1024 * 1024, `Minimal WASM unexpectedly large: ${minWasmBytes} bytes`);
 const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 assert.ok(sw.includes(classesMeta.modelFile), 'sw.js does not cache the current model');
 for (const [, file] of sw.matchAll(/'(\.\/[^']+\.\w+)'/g)) {

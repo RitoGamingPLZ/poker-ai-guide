@@ -997,11 +997,29 @@
       "selected": false
     }
   ],
+  "wasmRuntime": {
+    "package": "onnxruntime-web@1.21.0",
+    "buildMode": "minimal_build + reduced_ops + type_reduction (MinSizeRel, emsdk 4.0.3, SIMD, Threads)",
+    "path": "./vendor/ort/min-v1/ort-wasm-simd-threaded.wasm",
+    "configFile": "./scripts/yolo11n-ort.config",
+    "opsCount": 18,
+    "stockRawBytes": 12666427,
+    "stockRawMiB": 12.08,
+    "stockBrotli11Bytes": 2058896,
+    "stockBrotli11MiB": 1.96,
+    "customRawBytes": 966381,
+    "customRawMiB": 0.92,
+    "customBrotli11Bytes": 283924,
+    "customBrotli11MiB": 0.27,
+    "mjsRawBytes": 19969,
+    "mjsBrotli11Bytes": 7153
+  },
   "deployedModel": {
-    "path": "./model/cards-yolo11n-v2.onnx",
+    "path": "./model/cards-yolo11n-v2.ort",
+    "format": "ort",
     "precision": "FP16",
     "inputSize": 416,
-    "sizeBytes": 5293466,
-    "sizeMB": 5.05
+    "sizeBytes": 5667336,
+    "sizeMB": 5.4
   }
 }
