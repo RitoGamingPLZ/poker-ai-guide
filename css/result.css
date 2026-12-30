@@ -62,18 +62,19 @@
  * layout it started with, so if the rows move part way, bits of the hidden ones show.
  */
 #view-result {
-  --first: 0.46s; /* first card appears */
-  --every: 2.29s; /* one row to the next */
+  --pace: 0.85; /* 1 is the film; lower is faster */
+  --first: calc(0.46s * var(--pace)); /* first card appears */
+  --every: calc(2.29s * var(--pace)); /* one row to the next */
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .row { --at: calc(var(--first) + var(--row) * var(--every)); }
   .row-card, .row-caption, .row-pie svg { clip-path: var(--cut, none); }
-  .row-card { animation: paint-card 0.17s step-end var(--at) backwards; }
-  .row-caption { animation: type 0.13s step-end calc(var(--at) + 0.54s) backwards; }
-  .row-pie svg { animation: paint-pie 0.42s step-end calc(var(--at) + 1.17s) backwards; }
-  .subtitle { animation: appear 0.1s step-end calc(var(--first) + var(--rows) * var(--every) - 0.5s) backwards; }
-  .none { animation: appear 0.1s step-end var(--first) backwards; }
+  .row-card { animation: paint-card calc(0.17s * var(--pace)) step-end var(--at) backwards; }
+  .row-caption { animation: type calc(0.13s * var(--pace)) step-end calc(var(--at) + 0.54s * var(--pace)) backwards; }
+  .row-pie svg { animation: paint-pie calc(0.42s * var(--pace)) step-end calc(var(--at) + 1.17s * var(--pace)) backwards; }
+  .subtitle { animation: appear calc(0.1s * var(--pace)) step-end calc(var(--first) + var(--rows) * var(--every) - 0.5s * var(--pace)) backwards; }
+  .none { animation: appear calc(0.1s * var(--pace)) step-end var(--first) backwards; }
 }
 
 /* Blocks always fill from the top. The film shows some lower halves first, but that is only

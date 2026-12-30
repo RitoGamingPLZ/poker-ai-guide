@@ -7,7 +7,7 @@ export const BGM_SRC = './audio/bgm.mp3';
 export const BGM_LOOP_PAD = 0.25;
 export const BGM_LOOP_DURATION = 19.8;
 
-// 60% of the first mix (0.35), corrected for bgm.mp3 now being mastered 4 dB quieter.
+// Player level only; the loudness of bgm.mp3 itself is TARGET_RMS_DB in scripts/build_bgm.py.
 const BASE_GAIN = 0.333;
 const DUCK_GAIN = BASE_GAIN / 2; // while the subtitle line is spoken
 const FADE_IN_S = 0.35;
