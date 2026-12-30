@@ -18,10 +18,17 @@
   <main id="view-scan" class="view"></main>
   <main id="view-result" class="view" hidden></main>
 
+  <button type="button" id="sound" class="sound">
+    <svg viewBox="0 0 16 16" width="32" height="32" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor">
+      <path d="M1 6h3v4H1zM4 5h1v6H4zM5 4h1v8H5zM6 3h1v10H6zM7 2h1v12H7z"/>
+      <path class="sound-on" d="M10 6h1v4h-1zM12 4h1v8h-1zM11 3h1v1h-1zM11 12h1v1h-1z"/>
+      <path class="sound-off" d="M10 5h1v1h-1zM11 6h1v1h-1zM12 7h1v2h-1zM13 6h1v1h-1zM14 5h1v1h-1zM11 9h1v1h-1zM10 10h1v1h-1zM13 9h1v1h-1zM14 10h1v1h-1z"/>
+    </svg>
+  </button>
   <div id="crt" class="crt" aria-hidden="true">
     <div class="crt-noise"></div>
     <div class="crt-roll"></div>
-    <div class="crt-press"></div>
+    <canvas class="crt-press"></canvas>
   </div>
 
   <script type="module" src="./js/app.js"></script>

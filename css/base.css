@@ -47,6 +47,20 @@ button, label { cursor: pointer; }
 }
 .link:hover { text-decoration-thickness: 2px; }
 
+.sound {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  border: 0;
+  background: none;
+}
+.sound svg { display: block; }
+.sound[aria-pressed="true"] .sound-off, .sound[aria-pressed="false"] .sound-on { display: none; }
+
 /* Old television glass, above everything and never in the way */
 .crt {
   position: fixed;
@@ -55,7 +69,7 @@ button, label { cursor: pointer; }
   overflow: hidden;
   pointer-events: none;
   background:
-    repeating-linear-gradient(rgb(16 48 58 / 0.055) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(rgb(16 48 58 / 0.04) 0 1px, transparent 1px 3px),
     radial-gradient(ellipse at 50% 45%, rgb(255 255 255 / 0.09), transparent 45%, rgb(14 60 76 / 0.24) 100%);
 }
 
@@ -64,7 +78,7 @@ button, label { cursor: pointer; }
   inset: -128px;
   background-size: 192px;
   image-rendering: pixelated;
-  opacity: 0.075;
+  opacity: 0.045;
   animation: static 0.7s steps(1) infinite;
 }
 @keyframes static {
@@ -90,22 +104,8 @@ button, label { cursor: pointer; }
   to { transform: translateY(122dvh); }
 }
 
-/* Finger on the glass: a dark dent with colour fringes that heals slowly */
-.crt-press {
-  position: absolute;
-  top: -110px;
-  left: -110px;
-  width: 220px;
-  height: 220px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side,
-    rgb(18 34 70 / 0.62) 0 12%, rgb(70 40 150 / 0.42) 26%, rgb(190 50 130 / 0.34) 38%,
-    rgb(240 190 70 / 0.34) 50%, rgb(90 220 130 / 0.26) 62%, rgb(40 110 230 / 0.2) 76%, transparent);
-  opacity: 0;
-  scale: 0.45;
-  transition: opacity 0.7s ease-out, scale 0.7s ease-out;
-}
-.crt-press.is-down { opacity: 1; scale: 1; transition-duration: 0.12s; }
+/* Finger on the glass: a coarse canvas, smoothed as it is scaled up (js/crt.js) */
+.crt-press { position: absolute; inset: 0 auto auto 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .crt-noise, .crt-roll { animation: none; }

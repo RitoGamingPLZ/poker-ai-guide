@@ -65,7 +65,8 @@ A lightweight, mobile-first playing card analyzer (PWA) that recreates the iconi
 ## Quick Start (Also Saved as T3 Code Project Scripts)
 
 ```powershell
-# 1. Serve locally on http://localhost:4173
+# 1. Serve locally on http://localhost:4173 with hot reload
+#    ($env:HOT = "0" turns it off, to test the service worker and offline mode)
 .\serve.ps1
 
 # 2. Download diverse open-license real web card photos
@@ -183,7 +184,7 @@ $env:POKER_CACHE = "ram"
 | Scenario | Dataset Size | RX 7800 XT GPU | Ryzen 7 7700X CPU |
 | :--- | :--- | :--- | :--- |
 | **Fine-tuning (30 epochs)** | ~1,250 images | ~4.5 min | ~30–45 min |
-| **Fine-tuning (60 epochs, `v2`)** | ~1,490 train imgs | **~7.2 min** | ~60–90 min |
+| **Fine-tuning (60 epochs, `v2`)** | 1,302 train imgs (`938` real + `364` synth) | **~7.2 min** | ~60–90 min |
 | **Medium run (50–100 epochs)** | 5,000–10,000 images | ~20–50 min | 4–10 hrs |
 | **Large multi-deck (100 epochs, `640`)** | 20,000+ images | ~1.5–3 hrs | 12–24+ hrs |
 
@@ -257,10 +258,10 @@ Stock `onnxruntime-web@1.21.0` ships hundreds of unused operator kernels (`12.08
 
 - **Mobile Media Capture API (No Camera Permission Popup!):** Instead of calling `getUserMedia()` (which prompts for live stream permissions and fails on plain LAN HTTP), `#/scan` uses one rectangle button backed by `<input id="photo" type="file" accept="image/*">` — mobile OSes offer camera or photo library natively, and drag-and-drop works on desktop. Below it sit **3 featured demo photos** (from the 9 images in `samples/manifest.json`).
 - **The Film's Screen (`#/result`):** Full-screen cyan CRT (`#62bfce`), three rows of card, caption (`The percentage of this card`), and pie chart, **71×96 pixel-art PNG cards** (`cards/`, court cards derived from Dmitry Fomin's CC0 "English pattern" deck), bitmap digits (`js/pixelFont.js`), wrapping Cantonese subtitles, and a single `◀ Another card` link. With multiple cards in a photo, it displays the highest-confidence card.
-- **Old Television Effects (`js/crt.js`, `css/base.css`):** Subtle static (one 128×128 tile animated via CSS), scanlines, slow rolling band, and a gentle CRT glass-press bruise on pointer down (respects `prefers-reduced-motion`).
+- **Old Television Effects (`js/crt.js`, `css/base.css`):** Subtle static (one 128×128 tile animated via CSS), scanlines, a slow rolling band, and a lightweight glass pressure simulation (`<canvas class="crt-press">`) that follows the mouse with a trailing, healing dent on desktop (clicking presses harder) and triggers only on press on touchscreens (disabled under `prefers-reduced-motion`).
 - **Language & Subset Web Fonts (`js/i18n.js`, `scripts/build_fonts.py`):** Traditional Chinese by default, English only when the browser requests English without Chinese. Run `scripts/build_fonts.py` after changing Chinese UI text to rebuild the tiny OFL `.woff` subsets (`fonts/`).
-- **Voice (`js/voice.js`):** Speaks the Cantonese subtitle once per result using the device's `speechSynthesis` Hong Kong voice (no audio controls; silent if no HK voice is installed).
-- **Offline PWA (`sw.js`, `gogi-card-ai-v6`):** Caches the `0.92 MiB` minimal WASM runtime, `5.40 MiB` `.ort` model, 52 card PNGs, subset fonts, and featured samples after the first visit.
+- **Voice (`js/voice.js`):** Speaks the Cantonese subtitle once per result using the device's `speechSynthesis` Hong Kong voice. The top-right pixel speaker button (`#sound`) toggles audio on/off with state persisted in `localStorage` — muting stops speech immediately, and unmuting reads the current result aloud (silent if no HK voice is installed).
+- **Offline PWA (`sw.js`, `gogi-card-ai-v7`):** Caches the `0.92 MiB` minimal WASM runtime, `5.40 MiB` `.ort` model, 52 card PNGs, subset fonts, and featured samples after the first visit.
 
 ---
 
@@ -297,7 +298,8 @@ npx --yes wrangler@4 deploy
 
 ```text
 index.html                  # App shell (2 pages: #/scan, #/result)
-manifest.webmanifest, sw.js # PWA install + offline caching (gogi-card-ai-v6)
+manifest.webmanifest, sw.js # PWA install + offline caching (gogi-card-ai-v7)
+server.mjs, serve.ps1       # Local dev server on :4173 with hot reload ($env:HOT = "0" disables)
 _headers, wrangler.jsonc    # Cloudflare Workers Static Assets & custom domain
 css/                        # base.css, scan.css, result.css
 js/                         # app.js, scanView.js, resultView.js, detector.js, crt.js,

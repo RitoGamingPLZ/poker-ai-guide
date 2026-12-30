@@ -4,6 +4,7 @@ import { createScanView } from './scanView.js';
 import { createResultView } from './resultView.js';
 import { createCrt } from './crt.js';
 import { lang, t } from './i18n.js';
+import { voice } from './voice.js';
 
 const scanEl = document.querySelector('#view-scan');
 const resultEl = document.querySelector('#view-result');
@@ -40,6 +41,14 @@ function navigate(hash) {
   if (location.hash === hash) syncRoute();
   else location.hash = hash;
 }
+
+const sound = document.querySelector('#sound');
+sound.setAttribute('aria-label', t.sound);
+sound.setAttribute('aria-pressed', voice.enabled);
+sound.addEventListener('click', () => {
+  voice.setEnabled(!voice.enabled);
+  sound.setAttribute('aria-pressed', voice.enabled);
+});
 
 addEventListener('hashchange', syncRoute);
 createCrt(document.querySelector('#crt'));
