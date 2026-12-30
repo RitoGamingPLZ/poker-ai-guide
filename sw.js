@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gogi-card-ai-v11';
+const CACHE_NAME = 'gogi-card-ai-v12';
 
 const APP_SHELL = [
   './',
