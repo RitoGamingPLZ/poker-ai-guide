@@ -157,21 +157,36 @@ function createPress(canvas) {
     wake();
   }
 
-  // A mouse presses lightly wherever it goes and harder on click; a finger only when it is down.
-  addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse') Object.assign(finger, { x: e.clientX, y: e.clientY });
-    held = true;
-    touch(e, 1);
-  }, { passive: true });
-  addEventListener('pointermove', (e) => {
-    if (held || e.pointerType === 'mouse') touch(e, held ? 1 : 0.5);
-  }, { passive: true });
   const release = () => {
     held = false;
     target.force = 0;
   };
-  for (const type of ['pointerup', 'pointercancel', 'blur']) addEventListener(type, release);
-  document.documentElement.addEventListener('pointerleave', release);
+
+  // A mouse presses lightly wherever it goes and harder on click.
+  const mouse = (type, fn) => addEventListener(type, (e) => e.pointerType === 'mouse' && fn(e), { passive: true });
+  mouse('pointerdown', (e) => {
+    held = true;
+    touch(e, 1);
+  });
+  mouse('pointermove', (e) => touch(e, held ? 1 : 0.5));
+  mouse('pointerup', release);
+  mouse('pointercancel', release);
+
+  // A finger presses only while it is down. Touch events, because the browser cancels a
+  // finger's pointer events as soon as a drag could be a scroll.
+  addEventListener('touchstart', (e) => {
+    const { clientX: x, clientY: y } = e.touches[0];
+    if (!held) Object.assign(finger, { x, y });
+    held = true;
+    touch(e.touches[0], 1);
+  }, { passive: true });
+  addEventListener('touchmove', (e) => touch(e.touches[0], 1), { passive: true });
+  for (const type of ['touchend', 'touchcancel']) {
+    addEventListener(type, (e) => e.touches.length || release(), { passive: true });
+  }
+
+  addEventListener('blur', release);
+  document.documentElement.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && release());
   addEventListener('resize', resize);
   resize();
 }
