@@ -1,7 +1,10 @@
 /**
  * Speaks the subtitle line in Cantonese with the device's own speech engine.
- * No audio files: the line changes with every card, so it has to be generated.
+ * No audio files for speech: the line changes with every card, so it has to be generated.
+ * Background music looping lives in bgm.js and shares the same sound toggle.
  */
+import { bgm } from './bgm.js';
+
 const MUTE_KEY = 'poker_muted';
 const synth = globalThis.speechSynthesis;
 synth?.getVoices(); // starts loading the list, which is empty on first call
@@ -20,10 +23,18 @@ try {
 }
 let lastLine = '';
 let current = null; // the line being read; a stopped line is dropped, so it never counts as finished
+let duckTimer = null;
+
+/** Brings the music back to full level. */
+function unduck() {
+  clearTimeout(duckTimer);
+  bgm.setDucked(false);
+}
 
 function silence() {
   current = null;
   synth?.cancel();
+  unduck();
 }
 
 export const voice = {
@@ -41,12 +52,14 @@ export const voice = {
     } catch {
       // Storage unavailable: the choice lasts until the page closes
     }
+    bgm.setEnabled(enabled);
     if (!enabled) silence();
     else if (lastLine) this.speak(lastLine);
     else this.unlock();
   },
   /** Call from a tap: iOS only allows later speech if one utterance started in a gesture. */
   unlock() {
+    bgm.unlock();
     synth?.speak(new SpeechSynthesisUtterance(''));
   },
   speak(text) {
@@ -63,9 +76,16 @@ export const voice = {
     line.onend = () => {
       if (current !== line) return;
       current = null;
+      unduck();
       this.onSpeaking?.(false);
     };
+    line.onerror = () => {
+      if (current === line) unduck();
+    };
     current = line;
+    bgm.setDucked(true);
+    // Phones sometimes never report the end of a line; bring the music back anyway.
+    duckTimer = setTimeout(unduck, Math.max(4000, text.length * 350));
     this.onSpeaking?.(true);
     synth.speak(line);
   },

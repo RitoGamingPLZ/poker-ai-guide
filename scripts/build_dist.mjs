@@ -15,6 +15,7 @@ const INCLUDE_FILES = [
 ];
 
 const INCLUDE_DIRS = [
+  'audio',
   'cards',
   'css',
   'fonts',

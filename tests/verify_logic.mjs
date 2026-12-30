@@ -11,6 +11,7 @@ import {
   iou,
 } from '../js/detector.js';
 import { pickLanguage } from '../js/i18n.js';
+import { BGM_LOOP_DURATION, BGM_LOOP_PAD, computeLoopBounds } from '../js/bgm.js';
 import { formatMovieSubtitle, numberToChinese } from '../js/subtitle.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -203,5 +204,23 @@ for (const [rank, r] of Object.entries(bench.recallByRank)) {
   assert.ok(r.recall > 0.5, `Model misses most cards of rank ${rank}: ${r.found}/${r.total}`);
 }
 console.log('   PASS');
+
+console.log('7) Checking loopable background music asset and loop bounds...');
+const bgmPath = path.join(ROOT, 'audio', 'bgm.mp3');
+assert.ok(fs.existsSync(bgmPath), 'Missing audio/bgm.mp3');
+const bgmBytes = fs.readFileSync(bgmPath);
+assert.ok(bgmBytes.length >= 20_000 && bgmBytes.length <= 2 * 1024 * 1024, `Unexpected audio/bgm.mp3 size: ${bgmBytes.length}`);
+const isId3 = bgmBytes.toString('latin1', 0, 3) === 'ID3';
+const isFrameSync = bgmBytes[0] === 0xff && (bgmBytes[1] & 0xe0) === 0xe0;
+assert.ok(isId3 || isFrameSync, 'audio/bgm.mp3 does not start with a valid MP3 header');
+const exactBounds = computeLoopBounds(BGM_LOOP_DURATION + 2 * BGM_LOOP_PAD);
+assert.deepEqual(exactBounds, { loopStart: BGM_LOOP_PAD, loopEnd: BGM_LOOP_PAD + BGM_LOOP_DURATION });
+const safariPaddedBounds = computeLoopBounds(BGM_LOOP_DURATION + 2 * BGM_LOOP_PAD + 0.048);
+assert.deepEqual(safariPaddedBounds, { loopStart: BGM_LOOP_PAD, loopEnd: BGM_LOOP_PAD + BGM_LOOP_DURATION });
+const shortDur = Math.max(0.5, BGM_LOOP_DURATION * 0.5);
+assert.deepEqual(computeLoopBounds(shortDur), { loopStart: 0, loopEnd: shortDur });
+assert.ok(sw.includes("'./audio/bgm.mp3'"), 'sw.js does not cache ./audio/bgm.mp3');
+assert.ok(sw.includes("'./js/bgm.js'"), 'sw.js does not cache ./js/bgm.js');
+console.log(`   PASS: audio/bgm.mp3 (${bgmBytes.length} bytes), loop=[${BGM_LOOP_PAD}, ${BGM_LOOP_PAD + BGM_LOOP_DURATION}]s OK`);
 
 console.log('\nALL LOGIC TESTS PASSED!');

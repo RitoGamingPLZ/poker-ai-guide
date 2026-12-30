@@ -4,6 +4,7 @@ import { createScanView } from './scanView.js';
 import { createResultView } from './resultView.js';
 import { createCrt } from './crt.js';
 import { lang, t } from './i18n.js';
+import { bgm } from './bgm.js';
 import { voice } from './voice.js';
 
 const scanEl = document.querySelector('#view-scan');
@@ -49,6 +50,7 @@ sound.addEventListener('click', () => {
   voice.setEnabled(!voice.enabled);
   sound.setAttribute('aria-pressed', voice.enabled);
 });
+bgm.setEnabled(voice.enabled);
 
 addEventListener('hashchange', syncRoute);
 createCrt(document.querySelector('#crt'));

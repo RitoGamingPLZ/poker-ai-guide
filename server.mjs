@@ -25,6 +25,10 @@ const MIME_TYPES = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.ogg': 'audio/ogg',
+  '.wav': 'audio/wav',
 };
 
 /**
@@ -33,7 +37,7 @@ const MIME_TYPES = {
  * for testing the real service worker and offline mode.
  */
 const HOT = process.env.HOT !== '0';
-const WATCHED = /^(index\.html|manifest\.webmanifest|(css|js|cards|icons|fonts|model|samples|vendor)\/.+)$/;
+const WATCHED = /^(index\.html|manifest\.webmanifest|(audio|css|js|cards|icons|fonts|model|samples|vendor)\/.+)$/;
 const listeners = new Set();
 
 const HOT_CLIENT = `<script>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gogi-card-ai-v17';
+const CACHE_NAME = 'gogi-card-ai-v18';
 
 const APP_SHELL = [
   './',
@@ -17,9 +17,11 @@ const APP_SHELL = [
   './js/resultView.js',
   './js/detector.js',
   './js/crt.js',
+  './js/bgm.js',
   './js/voice.js',
   './js/pixelFont.js',
   './js/i18n.js',
+  './audio/bgm.mp3',
   './fonts/crimson-text-semibold.woff',
   './fonts/chiron-sung-hk.woff',
   './fonts/chocolate-classical-sans.woff',
@@ -65,6 +67,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   const isHeavyAsset =
+    url.pathname.includes('/audio/') ||
     url.pathname.includes('/model/') ||
     url.pathname.includes('/vendor/ort/') ||
     url.pathname.includes('/samples/');
