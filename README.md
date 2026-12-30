@@ -3,7 +3,7 @@
 Take a photo of a playing card, or just its corner, and see the three most likely cards on the
 cyan computer screen from *God of Gamblers II* (賭俠, 1990).
 
-**Try it: [poker.alanchiu.net](https://poker.alanchiu.net)** ([mirror on GitHub Pages](https://ritogamingplz.github.io/poker-ai-guide/))
+**Try it: [poker.alanchiu.net](https://poker.alanchiu.net)**
 
 - **Private:** the model runs in your browser. Photos never leave your device.
 - **Small:** 5.4 MiB model and 0.9 MiB runtime. It works offline after the first visit.
@@ -62,14 +62,15 @@ Set the environment variable `HOT=0` to turn off hot reload when testing offline
 
 ## Deploy
 
-Every push to `main` runs the tests and publishes to GitHub Pages. For Cloudflare:
+Every push to `main` runs the tests and publishes to GitHub Pages at
+[poker.alanchiu.net](https://poker.alanchiu.net). To host it on Cloudflare instead:
 
 ```powershell
 node scripts/build_dist.mjs
 npx wrangler@4 deploy
 ```
 
-To use your own Cloudflare account, change the domain in [wrangler.jsonc](wrangler.jsonc) first.
+That gives you a `workers.dev` address. Add your own domain in [wrangler.jsonc](wrangler.jsonc).
 
 ## Train the model
 
