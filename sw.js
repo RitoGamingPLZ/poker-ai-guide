@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gogi-card-ai-v6';
+const CACHE_NAME = 'gogi-card-ai-v13';
 
 const APP_SHELL = [
   './',
@@ -26,10 +26,10 @@ const APP_SHELL = [
   './js/pieRenderer.js',
   './js/subtitle.js',
   './model/classes.json',
-  './model/cards-yolo11n-v2.onnx',
+  './model/cards-yolo11n-v2.ort',
   './vendor/ort/ort.wasm.min.mjs',
-  './vendor/ort/ort-wasm-simd-threaded.mjs',
-  './vendor/ort/ort-wasm-simd-threaded.wasm',
+  './vendor/ort/min-v1/ort-wasm-simd-threaded.mjs',
+  './vendor/ort/min-v1/ort-wasm-simd-threaded.wasm',
   './samples/manifest.json',
   './samples/film/peek.jpg',
   './samples/film/reveal-7d.jpg',

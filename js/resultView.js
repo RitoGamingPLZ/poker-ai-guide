@@ -5,10 +5,8 @@ import { moviePhrases } from './subtitle.js';
 import { t } from './i18n.js';
 import { voice } from './voice.js';
 
-const COUNT_UP_MS = 540;
-
 export function createResultView(container, { onScanAgain }) {
-  let raf = 0;
+  let reveal = null; // the reveal being played; null once the screen is complete
 
   container.innerHTML = `
     <div class="result">
@@ -19,46 +17,53 @@ export function createResultView(container, { onScanAgain }) {
 
   const $ = (sel) => container.querySelector(sel);
 
-  function render(top3) {
-    cancelAnimationFrame(raf);
+  /** The film's order: each row in turn, then the spoken line. All timing is in css/result.css. */
+  async function render(top3) {
     $('#rows').innerHTML = top3.length
       ? top3
           .map(
             (item, i) => `
-        <div class="row">
-          ${renderCard(item.code)}
+        <div class="row" style="--row: ${i}">
+          <div class="row-card-box">${renderCard(item.code)}</div>
           <p class="row-caption" lang="en">The percentage of this card</p>
-          <div class="row-pie">${renderPieSvg(0, i)}</div>
+          <div class="row-pie">${renderPieSvg(item.percent, i)}</div>
         </div>`
           )
           .join('')
       : `<div class="none"><h1>${t.none}</h1><p>${t.noneHint}</p></div>`;
 
     const phrases = moviePhrases(top3);
-    $('#subtitle').innerHTML = phrases
+    const subtitle = $('#subtitle');
+    subtitle.innerHTML = phrases
       .map((phrase, i, all) => `<span>${phrase}${i < all.length - 1 ? '，' : ''}</span>`)
       .join('<wbr>');
+    container.style.setProperty('--rows', top3.length);
 
+    // Read the line out once the screen is complete, as the film does
+    const playing = container.getAnimations({ subtree: true });
+    reveal = playing;
+    try {
+      await Promise.all(playing.map((a) => a.finished));
+    } catch {
+      return; // left the screen part way through
+    }
+    if (reveal !== playing) return;
+    reveal = null;
     voice.speak(phrases.join('，'));
-
-    const pies = [...container.querySelectorAll('.row-pie')];
-    const start = performance.now();
-    const tick = (now) => {
-      const t = Math.min(1, Math.max(0, (now - start) / COUNT_UP_MS));
-      const eased = 1 - (1 - t) ** 3;
-      pies.forEach((el, i) => (el.innerHTML = renderPieSvg(top3[i].percent * eased, i)));
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-    if (pies.length) tick(matchMedia('(prefers-reduced-motion: reduce)').matches ? Infinity : start);
   }
 
   $('#again').addEventListener('click', onScanAgain);
+  // A tap anywhere else skips to the finished screen
+  container.addEventListener('click', (e) => {
+    if (!e.target.closest('#again')) reveal?.forEach((a) => a.finish());
+  });
+
   return {
     show(result) {
       render(result.cards[0]?.top3 || []); // strongest card first
     },
     stop() {
-      cancelAnimationFrame(raf);
+      reveal = null;
       voice.stop();
     },
   };

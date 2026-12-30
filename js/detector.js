@@ -1,5 +1,5 @@
 /**
- * Client-side on-device playing card detector powered by YOLO11n ONNX + onnxruntime-web WASM.
+ * Client-side on-device playing card detector powered by YOLO11n ORT + custom minimal onnxruntime-web WASM.
  *
  * Pure helper functions (parseCardCode, iou, computeTop3Probabilities, decodeYoloOutput)
  * are kept free of DOM / ORT imports so they can be unit-tested directly in Node.
@@ -274,8 +274,9 @@ export async function loadDetector(onProgress = () => {}) {
         ortPromise = import('../vendor/ort/ort.wasm.min.mjs');
       }
       const ort = await ortPromise;
-      // Resolve wasmPaths to an absolute URL so ONNX Runtime never doubles './vendor/ort/' relative to import.meta.url
-      ort.env.wasm.wasmPaths = new URL('./vendor/ort/', window.location.href).href;
+      // Resolve wasmPaths to the versioned minimal WASM directory so ONNX Runtime never doubles the path
+      // relative to import.meta.url, and returning visitors never mix stale immutable stock WASM with new JS.
+      ort.env.wasm.wasmPaths = new URL('./vendor/ort/min-v1/', window.location.href).href;
       ort.env.wasm.numThreads = 1; // No SharedArrayBuffer / COOP-COEP required on static mobile hosts
       ort.env.wasm.simd = true;
 

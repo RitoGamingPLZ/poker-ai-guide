@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./css/result.css" />
 </head>
 <body>
+  <!-- Opening: the film's card back, inline so it is there on the first paint -->
+  <div class="deal" aria-hidden="true"><img width="79" height="96" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAE8AAABgCAYAAABczi9lAAAB4ElEQVR42u3dPW7CMBjG8ScVc5SBgSkHYERCiphyAibmjtyiU9eeIGNnJp8AdUBIlTpVPUCmDh1QLkCH4ny3IclU87fEAC+y0ZMX+7fZk6TpbH4Wo9f4+vzwPBvc69u+9UvLRay/6rc4bCZ31wRDcO15TIYkTnAqOq/vWO8OCqJEQZT8vPfD/HOX6/XhTWfzcznNx/i+8gWTpXnay0WcTyhJp+O2MrHJUufr5Swanfewf6686uN03BYT7w4yWVp0pB86Xe/svLZ9rpz22g9lsjRvcUkym1XjCblY7+y8q/Y8P5TZrPKJgyhpPEGX66MOjPIC9gn99gNcqo8Ozy5gW/vl6b11j3CxPjo8u0DbwrdQH9d5l1auTFzbI1yujzptcd6I0xbn4Tych/NwHs7DeTgP5+E8nIfzcB7Ow3k4D+fhPJyH83AezsN5OA/n4Tych/NwHs7DeTgP5+E8nIfzcB7Ow3k4D+fhPJyH83AezsN5OA/n4Tych/NwHs7DeTgP5+E8nIfzcB7Ow3k4D+fhPJyH83AezsN5OA/n4Tych/NwHs7DeTgP5+E8nIfzcB7Ow3k4D+fhPJyH83AezsN5/8R5vQ8McWlcnsVk6G1zjMvftquj6Lj2PDyJK1o18IrWb/HnTSBhaxJoAAAAAElFTkSuQmCC" /></div>
   <main id="view-scan" class="view"></main>
   <main id="view-result" class="view" hidden></main>
 
@@ -27,10 +29,14 @@
       <path class="sound-off" d="M10 5h1v1h-1zM11 6h1v1h-1zM12 7h1v2h-1zM13 6h1v1h-1zM14 5h1v1h-1zM11 9h1v1h-1zM10 10h1v1h-1zM13 9h1v1h-1zM14 10h1v1h-1z"/>
     </svg>
   </button>
+  <a class="linkedin" href="https://www.linkedin.com/in/alan-chiu-dev/" target="_blank" rel="noopener" aria-label="LinkedIn">
+    <svg viewBox="0 0 16 16" width="32" height="32" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor" fill-rule="evenodd">
+      <path d="M2 1h12v1h1v12h-1v1H2v-1H1V2h1zM3 3h2v2H3zM3 6h2v7H3zM7 6h2v1h3v1h1v5h-2V8H9v5H7z"/>
+    </svg>
+  </a>
   <div id="crt" class="crt" aria-hidden="true">
     <div class="crt-noise"></div>
     <div class="crt-roll"></div>
-    <canvas class="crt-press"></canvas>
   </div>
 
   <script type="module" src="./js/app.js"></script>

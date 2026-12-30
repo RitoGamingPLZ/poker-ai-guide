@@ -1,16 +1,23 @@
 /model/classes.json
   Cache-Control: no-cache
 
+/model/*.ort
+  Cache-Control: public, max-age=604800, immutable
+  Content-Type: application/octet-stream
+
 /model/*.onnx
   Cache-Control: public, max-age=604800, immutable
 
 /vendor/ort/*
   Cache-Control: public, max-age=2592000, immutable
 
-/vendor/ort/*.wasm
+/vendor/ort/*.mjs
+  Content-Type: application/javascript; charset=utf-8
+
+/vendor/ort/min-v1/*.wasm
   Content-Type: application/wasm
 
-/vendor/ort/*.mjs
+/vendor/ort/min-v1/*.mjs
   Content-Type: application/javascript; charset=utf-8
 
 /sw.js
