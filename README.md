@@ -18,6 +18,24 @@ cyan computer screen from *God of Gamblers II* (賭俠, 1990).
 It is plain HTML, CSS and JavaScript with no build framework. The model runs on a cut-down
 [ONNX Runtime Web](https://onnxruntime.ai/).
 
+## How we kept it small
+
+| Download size | Before | After | Change |
+| :--- | ---: | ---: | ---: |
+| Model | 10.0 MiB (FP32 `.onnx`) | **5.4 MiB** (FP16 `.ort`) | -46% |
+| Runtime | 12.1 MiB (stock ONNX Runtime Web) | **0.9 MiB** (custom build) | -92% |
+| **Total** | **22.1 MiB** | **6.3 MiB** | **-71%** |
+
+Sizes are before compression. With Brotli, the new total is about 4.7 MiB.
+
+- **Smallest YOLO11 model:** YOLO11n has only 2.6 million parameters.
+- **Half-precision weights:** we store them as FP16 instead of FP32, with the same score in our sample photo check.
+- **Weights kept in FP16 when packed:** ONNX Runtime's `Fixed` conversion turns them back into FP32, giving a 10.3 MiB file, so we use the `Runtime` option.
+- **Custom runtime:** we rebuilt ONNX Runtime Web with only the 18 operator kernels this model needs.
+
+We also tried INT8. It was smaller still (2.7 MiB), but ran about twice as slowly and needed
+operators that are not in our small runtime. Details are in [docs/training.md](docs/training.md).
+
 ## Accuracy
 
 Tested on 128 photos (555 cards) not used in training:
