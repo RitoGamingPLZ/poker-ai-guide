@@ -1,7 +1,7 @@
 /** Screen 2: the film's probability screen. Three rows of card, caption and pie. */
 import { renderCard } from './cardRenderer.js';
 import { renderPieSvg } from './pieRenderer.js';
-import { moviePhrases } from './subtitle.js';
+import { englishSubtitle, moviePhrases } from './subtitle.js';
 import { t } from './i18n.js';
 import { voice } from './voice.js';
 
@@ -46,7 +46,7 @@ export function createResultView(container, { onScanAgain }) {
     showLine(true);
     subtitle.innerHTML = phrases
       .map((phrase, i, all) => `<span>${phrase}${i < all.length - 1 ? '，' : ''}</span>`)
-      .join('<wbr>');
+      .join('<wbr>') + `<span class="subtitle-en" lang="en">${englishSubtitle(top3)}</span>`;
     container.style.setProperty('--rows', top3.length);
 
     // Read the line out once the screen is complete, as the film does

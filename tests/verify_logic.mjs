@@ -12,7 +12,7 @@ import {
 } from '../js/detector.js';
 import { pickLanguage } from '../js/i18n.js';
 import { BGM_LOOP_DURATION, BGM_LOOP_PAD, computeLoopBounds } from '../js/bgm.js';
-import { formatMovieSubtitle, numberToChinese } from '../js/subtitle.js';
+import { englishSubtitle, formatMovieSubtitle, numberToChinese } from '../js/subtitle.js';
 import { planVoiceClips, voice } from '../js/voice.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -57,6 +57,11 @@ for (let row = 0; row < 3; row++) {
 console.log(`   PASS: ${testPercents.length * 3} pie chart combinations OK`);
 
 console.log('3) Testing subtitle formatter...');
+assert.equal(
+  englishSubtitle([{ rank: 'A', suit: 'S', percent: 78 }, { rank: '10', suit: 'D', percent: 5 }, { rank: 'K', suit: 'H', percent: 0 }]),
+  "78% it's the Ace of Spades, 5% it's the 10 of Diamonds"
+);
+assert.equal(englishSubtitle([]), "Can't see the card. Please take another photo.");
 assert.equal(numberToChinese(78), '七十八');
 assert.equal(numberToChinese(20), '二十');
 assert.equal(numberToChinese(5), '五');
