@@ -21,7 +21,7 @@ jobs:
         with:
           path: dist
 
-  # https://poker.alanchiu.net
+  # https://ritogamingplz.github.io/poker-ai-guide/ (poker.alanchiu.net is on Cloudflare: scripts/deploy_cf.ps1)
   github-pages:
     needs: test
     if: github.ref == 'refs/heads/main'
