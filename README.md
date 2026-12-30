@@ -258,11 +258,11 @@ Stock `onnxruntime-web@1.21.0` ships hundreds of unused operator kernels (`12.08
 
 - **Mobile Media Capture API (No Camera Permission Popup!):** Instead of calling `getUserMedia()` (which prompts for live stream permissions and fails on plain LAN HTTP), `#/scan` uses one rectangle button backed by `<input id="photo" type="file" accept="image/*">` — mobile OSes offer camera or photo library natively, and drag-and-drop works on desktop. Below it sit **3 featured demo photos** (from the 9 images in `samples/manifest.json`).
 - **The Film's Screen (`#/result`):** Full-screen cyan CRT (`#62bfce`), three rows of card, caption (`The percentage of this card`), and pie chart, **71×96 pixel-art PNG cards** (`cards/`, court cards derived from Dmitry Fomin's CC0 "English pattern" deck), bitmap digits (`js/pixelFont.js`), wrapping Cantonese subtitles, and a single `◀ Another card` link. With multiple cards in a photo, it displays the highest-confidence card.
-- **The Film's Animation (`css/base.css`, `css/result.css`, `js/resultView.js`):** Timed frame by frame from the film. The page opens on a pixel card back on green (`0.4 s`) that box-wipes away (`0.7 s`). On the result screen each row is painted in turn, `2.29 s` apart (card in blocks, caption typed, pie in four blocks), then the subtitle and voice follow. Tapping skips to the end, `Another card` closes with the same wipe, and `prefers-reduced-motion` turns it all off.
+- **The Film's Animation (`css/base.css`, `css/result.css`, `js/resultView.js`):** Timed frame by frame from the film. The page opens on a pixel card back on green (`0.4 s`) that box-wipes away (`0.7 s`). On the result screen each row is painted in turn, `2.29 s` apart (card in blocks, caption typed, pie in four blocks), then the subtitle and voice follow. Tapping skips to the end and `prefers-reduced-motion` turns it all off.
 - **Old Television Effects (`js/crt.js`, `css/base.css`):** Subtle static (one 128×128 tile animated via CSS), scanlines and a slow rolling band (still under `prefers-reduced-motion`).
 - **Language & Subset Web Fonts (`js/i18n.js`, `scripts/build_fonts.py`):** Traditional Chinese by default, English only when the browser requests English without Chinese. Run `scripts/build_fonts.py` after changing Chinese UI text to rebuild the tiny OFL `.woff` subsets (`fonts/`).
 - **Voice (`js/voice.js`):** Speaks the Cantonese subtitle once per result using the device's `speechSynthesis` Hong Kong voice. The top-right pixel speaker button (`#sound`) toggles audio on/off with state persisted in `localStorage` — muting stops speech immediately, and unmuting reads the current result aloud (silent if no HK voice is installed).
-- **Offline PWA (`sw.js`, `gogi-card-ai-v10`):** Caches the `0.92 MiB` minimal WASM runtime, `5.40 MiB` `.ort` model, 52 card PNGs, subset fonts, and featured samples after the first visit.
+- **Offline PWA (`sw.js`, `gogi-card-ai-v11`):** Caches the `0.92 MiB` minimal WASM runtime, `5.40 MiB` `.ort` model, 52 card PNGs, subset fonts, and featured samples after the first visit.
 
 ---
 
@@ -299,7 +299,7 @@ npx --yes wrangler@4 deploy
 
 ```text
 index.html                  # App shell (2 pages: #/scan, #/result)
-manifest.webmanifest, sw.js # PWA install + offline caching (gogi-card-ai-v10)
+manifest.webmanifest, sw.js # PWA install + offline caching (gogi-card-ai-v11)
 server.mjs, serve.ps1       # Local dev server on :4173 with hot reload ($env:HOT = "0" disables)
 _headers, wrangler.jsonc    # Cloudflare Workers Static Assets & custom domain
 css/                        # base.css, scan.css, result.css

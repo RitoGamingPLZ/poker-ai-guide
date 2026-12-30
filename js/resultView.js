@@ -7,7 +7,6 @@ import { voice } from './voice.js';
 
 export function createResultView(container, { onScanAgain }) {
   let reveal = null; // the reveal being played; null once the screen is complete
-  let closing = null;
 
   container.innerHTML = `
     <div class="result">
@@ -53,26 +52,7 @@ export function createResultView(container, { onScanAgain }) {
     voice.speak(phrases.join('，'));
   }
 
-  /** The same box wipe, closing over the result on the way back. */
-  async function close() {
-    if (closing) return;
-    reveal = null;
-    voice.stop();
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      closing = $('.result').animate(
-        { clipPath: ['inset(0)', 'inset(40% 50%)'] },
-        { duration: 700, easing: 'cubic-bezier(.33, .1, .67, .54)', fill: 'forwards' }
-      );
-      try {
-        await closing.finished;
-      } catch {
-        return; // the browser's back button got there first
-      }
-    }
-    onScanAgain();
-  }
-
-  $('#again').addEventListener('click', close);
+  $('#again').addEventListener('click', onScanAgain);
   // A tap anywhere else skips to the finished screen
   container.addEventListener('click', (e) => {
     if (!e.target.closest('#again')) reveal?.forEach((a) => a.finish());
@@ -84,8 +64,6 @@ export function createResultView(container, { onScanAgain }) {
     },
     stop() {
       reveal = null;
-      closing?.cancel();
-      closing = null;
       voice.stop();
     },
   };
