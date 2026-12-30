@@ -50,7 +50,7 @@ button, label { cursor: pointer; }
 }
 .link:hover { text-decoration-thickness: 2px; }
 
-.sound, .linkedin {
+.sound, .linkedin, .github {
   position: fixed;
   top: max(8px, env(safe-area-inset-top));
   right: max(8px, env(safe-area-inset-right));
@@ -61,8 +61,9 @@ button, label { cursor: pointer; }
   border: 0;
   background: none;
 }
-.linkedin { color: inherit; top: auto; bottom: max(8px, env(safe-area-inset-bottom)); }
-.sound svg, .linkedin svg { display: block; }
+.linkedin, .github { color: inherit; top: auto; bottom: max(8px, env(safe-area-inset-bottom)); }
+.github { right: calc(max(8px, env(safe-area-inset-right)) + 44px); }
+.sound svg, .linkedin svg, .github svg { display: block; }
 .sound[aria-pressed="true"] .sound-off, .sound[aria-pressed="false"] .sound-on { display: none; }
 
 /* Opening: a card back on green, then a box wipe onto the page, timed from the film (1:03:50) */

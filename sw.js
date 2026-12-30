@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gogi-card-ai-v15';
+const CACHE_NAME = 'gogi-card-ai-v16';
 
 const APP_SHELL = [
   './',
@@ -52,7 +52,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('gogi-card-ai-') && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

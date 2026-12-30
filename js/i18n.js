@@ -2,8 +2,8 @@
 const STRINGS = {
   zh: {
     title: '電腦分析程序',
-    ask: '這張是什麼牌？',
-    hint: '整張牌，或只露一角也可以。',
+    ask: '賭神',
+    hint: '電腦分析程序',
     samples: '或試試這些',
     sampleAlt: '示範相片',
     add: '上載相片',
