@@ -38,6 +38,8 @@ const MIME_TYPES = {
  */
 const HOT = process.env.HOT !== '0';
 const WATCHED = /^(index\.html|manifest\.webmanifest|(audio|css|js|cards|icons|fonts|model|samples|vendor)\/.+)$/;
+/** Everything this server may hand out: the same files the deployed site has. */
+const isPublic = (file) => file === 'sw.js' || WATCHED.test(file);
 const listeners = new Set();
 
 const HOT_CLIENT = `<script>
@@ -116,11 +118,11 @@ function resolveSafePath(urlPath) {
   } catch {
     return null;
   }
-  // The server is reachable from the local network: never hand out .git and friends
-  if (/(^|[\\/])\./.test(decoded)) return null;
   const relative = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '');
   const full = path.resolve(ROOT, relative);
-  if (!full.startsWith(ROOT + path.sep)) return null;
+  // The server is reachable from the local network, so only the site's own files are served. A list of
+  // forbidden names is not enough: Windows also opens .git as GIT~1.
+  if (!isPublic(path.relative(ROOT, full).replaceAll('\\', '/'))) return null;
   return full;
 }
 

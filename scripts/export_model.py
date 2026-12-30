@@ -2,15 +2,11 @@ import json
 import os
 import shutil
 import sys
-import urllib.request
 from pathlib import Path
 
+from downloads import BASE_WEIGHTS_SHA256, BASE_WEIGHTS_URL, fetch_pinned
 from poker_paths import DATA_ROOT
 
-MODEL_URL = (
-    "https://huggingface.co/shrimantasatpati/yolov11_playing_cards_detection/"
-    "resolve/main/detect/yolo11n_playing_cards/weights/best.pt"
-)
 WORK_DIR = Path(__file__).resolve().parent.parent
 MODEL_DIR = WORK_DIR / "model"
 TEMP_DIR = DATA_ROOT / "poker-model-export"
@@ -18,15 +14,8 @@ PT_PATH = TEMP_DIR / "yolo11n_playing_cards.pt"
 
 
 def download_weights() -> Path:
-    TEMP_DIR.mkdir(parents=True, exist_ok=True)
-    if PT_PATH.exists() and PT_PATH.stat().st_size > 1_000_000:
-        print(f"[export] Using cached weights: {PT_PATH} ({PT_PATH.stat().st_size:,} bytes)")
-        return PT_PATH
-    print(f"[export] Downloading weights from {MODEL_URL} ...")
-    req = urllib.request.Request(MODEL_URL, headers={"User-Agent": "poker-ai-analyzer/1.0"})
-    with urllib.request.urlopen(req, timeout=120) as resp, open(PT_PATH, "wb") as f:
-        shutil.copyfileobj(resp, f)
-    print(f"[export] Downloaded {PT_PATH.stat().st_size:,} bytes -> {PT_PATH}")
+    fetch_pinned(BASE_WEIGHTS_URL, BASE_WEIGHTS_SHA256, PT_PATH)
+    print(f"[export] Using verified weights: {PT_PATH} ({PT_PATH.stat().st_size:,} bytes)")
     return PT_PATH
 
 

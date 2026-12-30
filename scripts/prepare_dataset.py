@@ -21,9 +21,9 @@ import os
 import random
 import shutil
 import tarfile
-import urllib.request
 from pathlib import Path
 
+from downloads import BASE_WEIGHTS_SHA256, BASE_WEIGHTS_URL, POKER_CARDS_SHA256, POKER_CARDS_URL, fetch_pinned
 from poker_paths import DATA_ROOT
 
 import numpy as np
@@ -31,16 +31,10 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 WORK_DIR = Path(__file__).resolve().parent.parent
 TEMP_ROOT = DATA_ROOT / "poker-training"
-TAR_URL = "https://huggingface.co/datasets/Francesco/poker-cards-cxcvz/resolve/main/dataset.tar.gz"
 TAR_PATH = TEMP_ROOT / "francesco_poker_cards.tar.gz"
 RAW_DIR = TEMP_ROOT / "francesco_raw"
 DS_DIR = TEMP_ROOT / "yolo_dataset"
-TEACHER_PT_SRC = DATA_ROOT / "poker-model-export" / "yolo11n_playing_cards.pt"
 TEACHER_PT_DST = TEMP_ROOT / "base_yolo11n.pt"
-TEACHER_URL = (
-    "https://huggingface.co/shrimantasatpati/yolov11_playing_cards_detection/"
-    "resolve/main/detect/yolo11n_playing_cards/weights/best.pt"
-)
 
 CANONICAL_CLASSES = [
     "10C", "10D", "10H", "10S",
@@ -107,26 +101,13 @@ def map_category_name(name: str) -> str | None:
 
 
 def ensure_teacher_weights() -> Path:
-    TEMP_ROOT.mkdir(parents=True, exist_ok=True)
-    if TEACHER_PT_SRC.exists() and TEACHER_PT_SRC.stat().st_size > 1_000_000:
-        shutil.copy2(TEACHER_PT_SRC, TEACHER_PT_DST)
-    if TEACHER_PT_DST.exists() and TEACHER_PT_DST.stat().st_size > 1_000_000:
-        print(f"[prep] Using teacher/base weights: {TEACHER_PT_DST} ({TEACHER_PT_DST.stat().st_size:,} bytes)")
-        return TEACHER_PT_DST
-    print(f"[prep] Downloading MIT YOLO11n base weights...")
-    req = urllib.request.Request(TEACHER_URL, headers={"User-Agent": "poker-ai-guide/1.0"})
-    with urllib.request.urlopen(req, timeout=120) as r, open(TEACHER_PT_DST, "wb") as f:
-        shutil.copyfileobj(r, f)
+    fetch_pinned(BASE_WEIGHTS_URL, BASE_WEIGHTS_SHA256, TEACHER_PT_DST)
+    print(f"[prep] Using verified base weights: {TEACHER_PT_DST} ({TEACHER_PT_DST.stat().st_size:,} bytes)")
     return TEACHER_PT_DST
 
 
 def ensure_francesco_dataset() -> Path:
-    TEMP_ROOT.mkdir(parents=True, exist_ok=True)
-    if not TAR_PATH.exists() or TAR_PATH.stat().st_size < 10_000_000:
-        print(f"[prep] Downloading Francesco/poker-cards-cxcvz (59.8 MB)...")
-        req = urllib.request.Request(TAR_URL, headers={"User-Agent": "poker-ai-guide/1.0"})
-        with urllib.request.urlopen(req, timeout=180) as r, open(TAR_PATH, "wb") as f:
-            shutil.copyfileobj(r, f)
+    fetch_pinned(POKER_CARDS_URL, POKER_CARDS_SHA256, TAR_PATH)
     print(f"[prep] Archive size: {TAR_PATH.stat().st_size / (1024 * 1024):.1f} MB")
     if not (RAW_DIR.exists() and any(RAW_DIR.rglob("*.json"))):
         if RAW_DIR.exists():
@@ -134,7 +115,7 @@ def ensure_francesco_dataset() -> Path:
         RAW_DIR.mkdir(parents=True, exist_ok=True)
         print(f"[prep] Extracting archive -> {RAW_DIR} ...")
         with tarfile.open(TAR_PATH, "r:gz") as tf:
-            tf.extractall(RAW_DIR)
+            tf.extractall(RAW_DIR, filter="data")  # refuses paths that leave the folder
     return RAW_DIR
 
 

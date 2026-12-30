@@ -169,8 +169,8 @@ The sections above describe `v2`; `v3` fine-tunes it on a much larger, varied se
 The court-card art in the generated scenes is cut from
 [gpiosenka/cards-image-datasetclassification](https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification) (CC0, `train` folder).
 Unzip the three Kaggle sets into `%LOCALAPPDATA%\poker-ai-guide\datasets\<name>\data`, then run
-`scripts\run_train.ps1`. It needs `v2`'s checkpoint in `runs/local_cards` to repeat this exactly;
-without it, training starts from the base YOLO11n weights.
+`scripts\run_train.ps1`. It continues from `v2`'s checkpoint in `runs/local_cards` if that exists; without it,
+training starts from the base YOLO11n weights.
 
 Settings: 40 epochs at `imgsz=416`, `batch=64`, rotation up to 45°, patience 8. It took 91 minutes
 on the RX 7800 XT. Validation mAP@50 levelled off at 97.7%.

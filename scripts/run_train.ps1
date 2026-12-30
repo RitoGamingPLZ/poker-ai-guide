@@ -12,6 +12,9 @@ $defaults = @{
   POKER_RUN = 'large_cards'; POKER_EPOCHS = '40'; POKER_PATIENCE = '8'; POKER_DEGREES = '45'
   POKER_LR0 = '0.001'; POKER_CACHE = 'False'; POKER_WORKERS = '8'
 }
+# Continue from the previous model when its checkpoint is there; otherwise train_local.py uses the base weights
+$previous = Join-Path $dataRoot 'poker-training\runs\local_cards\weights\best.pt'
+if (Test-Path $previous) { $defaults.POKER_WEIGHTS = $previous }
 foreach ($name in $defaults.Keys) {
   if (-not [Environment]::GetEnvironmentVariable($name)) { Set-Item "env:$name" $defaults[$name] }
 }
