@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gogi-card-ai-v13';
+const CACHE_NAME = 'gogi-card-ai-v14';
 
 const APP_SHELL = [
   './',
@@ -8,6 +8,7 @@ const APP_SHELL = [
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
   './css/base.css',
   './css/scan.css',
   './css/result.css',

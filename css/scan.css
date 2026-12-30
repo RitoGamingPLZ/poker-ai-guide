@@ -63,8 +63,9 @@
 .is-busy .samples { opacity: 0.5; }
 
 @media (max-width: 860px) {
-  .scan { grid-template-columns: minmax(0, 460px); justify-content: center; align-content: center; gap: 22px; }
-  .slot { width: min(62vw, 270px); margin: auto; }
+  .scan { grid-template-columns: minmax(0, 460px); justify-content: center; align-content: center; gap: 22px; padding-bottom: calc(52px + env(safe-area-inset-bottom)); }
+  /* Shrinks on short phones, so the photos stay clear of the corner icon */
+  .slot { width: clamp(120px, (100dvh - min(40vw, 184px) - 285px) * 5 / 7, min(62vw, 270px)); margin: auto; }
   .samples { max-width: none; }
   .samples-grid { grid-template-columns: repeat(3, 1fr); }
   .ask p { min-height: 0; margin: 8px 0 16px; }
