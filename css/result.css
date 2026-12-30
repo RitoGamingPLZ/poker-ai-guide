@@ -54,60 +54,49 @@
 }
 
 /*
- * The reveal, timed frame by frame from the film (1:03:50 to 1:03:56): a card back on green,
- * a box wipe to cyan, a beat of empty screen, then each row painted in blocks by a slow computer.
+ * The reveal, timed frame by frame from the film (1:03:51 to 1:03:56): a beat of empty screen,
+ * then each row painted in blocks by a slow computer.
+ *
+ * The keyframes set --cut rather than clip-path. Chrome draws an animated clip-path from the
+ * layout it started with, so if the rows move part way, bits of the hidden ones show.
  */
 #view-result {
-  --deal: 0.4s;
-  --wipe: 0.7s;
-  --first: 1.56s; /* first card appears */
+  --first: 0.46s; /* first card appears */
   --every: 2.29s; /* one row to the next */
 }
 
-.deal {
-  position: fixed;
-  inset: 0;
-  z-index: 4; /* under the sound button and the glass */
-  display: grid;
-  place-content: center;
-  background: #8ab86a;
-  visibility: hidden;
-}
-.deal img { display: block; width: min(76vw, 90dvh * 79 / 96); height: auto; image-rendering: pixelated; }
-
 @media (prefers-reduced-motion: no-preference) {
-  .deal { animation: wipe var(--wipe) cubic-bezier(0.33, 0.1, 0.67, 0.54) var(--deal) backwards; }
   .row { --at: calc(var(--first) + var(--row) * var(--every)); }
+  .row-card, .row-caption, .row-pie svg { clip-path: var(--cut, none); }
   .row-card { animation: paint-card 0.17s step-end var(--at) backwards; }
-  .row-caption { animation: type 0.13s steps(9) calc(var(--at) + 0.54s) backwards; }
+  .row-caption { animation: type 0.13s step-end calc(var(--at) + 0.54s) backwards; }
   .row-pie svg { animation: paint-pie 0.42s step-end calc(var(--at) + 1.17s) backwards; }
   .subtitle { animation: appear 0.1s step-end calc(var(--first) + var(--rows) * var(--every) - 0.5s) backwards; }
   .none { animation: appear 0.1s step-end var(--first) backwards; }
 }
 
-/* Sides close twice as fast as top and bottom, so the last thing left is an upright slit */
-@keyframes wipe {
-  from { visibility: visible; clip-path: inset(0); }
-  to { visibility: visible; clip-path: inset(40% 50%); }
-}
 /* Blocks always fill from the top. The film shows some lower halves first, but that is only
    its camera catching the monitor mid-refresh, and it looks like a fault here. */
 @keyframes paint-card {
-  0% { clip-path: inset(0 100% 100% 0); }
-  25% { clip-path: inset(0 13% 0 0); }
-  100% { clip-path: none; }
+  0% { --cut: inset(0 100% 100% 0); }
+  25% { --cut: inset(0 13% 0 0); }
+  100% { --cut: none; }
 }
 /* Four blocks: top left, top right, bottom left, bottom right */
 @keyframes paint-pie {
-  0% { clip-path: inset(0 100% 100% 0); }
-  10% { clip-path: inset(0 33% 19% 0); }
-  50% { clip-path: inset(0 0 19% 0); }
-  80% { clip-path: polygon(0 0, 100% 0, 100% 81%, 67% 81%, 67% 100%, 0 100%); }
-  100% { clip-path: none; }
+  0% { --cut: inset(0 100% 100% 0); }
+  10% { --cut: inset(0 33% 19% 0); }
+  50% { --cut: inset(0 0 19% 0); }
+  80% { --cut: polygon(0 0, 100% 0, 100% 81%, 67% 81%, 67% 100%, 0 100%); }
+  100% { --cut: none; }
 }
 @keyframes type {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0); }
+  0% { --cut: inset(0 100% 0 0); }
+  20% { --cut: inset(0 78% 0 0); }
+  40% { --cut: inset(0 56% 0 0); }
+  60% { --cut: inset(0 34% 0 0); }
+  80% { --cut: inset(0 14% 0 0); }
+  100% { --cut: none; }
 }
 @keyframes appear {
   from { opacity: 0; }

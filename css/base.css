@@ -64,6 +64,26 @@ button, label { cursor: pointer; }
 .sound svg { display: block; }
 .sound[aria-pressed="true"] .sound-off, .sound[aria-pressed="false"] .sound-on { display: none; }
 
+/* Opening: a card back on green, then a box wipe onto the page, timed from the film (1:03:50) */
+.deal {
+  position: fixed;
+  inset: 0;
+  z-index: 6; /* under the glass */
+  display: grid;
+  place-content: center;
+  background: #8ab86a;
+  visibility: hidden;
+}
+.deal img { display: block; width: min(76vw, 90dvh * 79 / 96); height: auto; image-rendering: pixelated; }
+@media (prefers-reduced-motion: no-preference) {
+  .deal { animation: wipe 0.7s cubic-bezier(0.33, 0.1, 0.67, 0.54) 0.4s backwards; }
+}
+/* Sides close faster than top and bottom, so the last thing left is an upright slit */
+@keyframes wipe {
+  from { visibility: visible; clip-path: inset(0); }
+  to { visibility: visible; clip-path: inset(40% 50%); }
+}
+
 /* Old television glass, above everything and never in the way */
 .crt {
   position: fixed;
@@ -106,9 +126,6 @@ button, label { cursor: pointer; }
   from { transform: translateY(-22dvh); }
   to { transform: translateY(122dvh); }
 }
-
-/* Finger on the glass: a coarse canvas, smoothed as it is scaled up (js/crt.js) */
-.crt-press { position: absolute; inset: 0 auto auto 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .crt-noise, .crt-roll { animation: none; }

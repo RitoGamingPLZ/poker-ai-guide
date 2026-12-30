@@ -14,12 +14,11 @@ export function createResultView(container, { onScanAgain }) {
       <div class="rows" id="rows"></div>
       <p class="subtitle" id="subtitle" lang="zh-HK"></p>
       <button type="button" class="link again" id="again">${t.again}</button>
-    </div>
-    <div class="deal" aria-hidden="true"><img src="./cards/back.png" width="79" height="96" alt=""></div>`;
+    </div>`;
 
   const $ = (sel) => container.querySelector(sel);
 
-  /** The film's order: card back, wipe, then each row in turn. All timing is in css/result.css. */
+  /** The film's order: each row in turn, then the spoken line. All timing is in css/result.css. */
   async function render(top3) {
     $('#rows').innerHTML = top3.length
       ? top3

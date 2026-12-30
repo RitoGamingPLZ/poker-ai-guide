@@ -61,6 +61,9 @@ try {
   // Storage unavailable
 }
 
+// Fetch the result screen's lettering early too, so its rows do not shift part way through.
+for (const font of ['1em Film', '1em "Film Subtitle"']) document.fonts.load(font, 'A巴').catch(() => {});
+
 // Load the model early; a failure shows up when a photo is chosen.
 (window.requestIdleCallback || setTimeout)(() => loadDetector().catch(() => {}));
 
