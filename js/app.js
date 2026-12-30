@@ -67,6 +67,9 @@ try {
 for (const font of ['1em Film', '1em "Film Subtitle"']) document.fonts.load(font, 'A巴').catch(() => {});
 
 // Load the model early; a failure shows up when a photo is chosen.
-(window.requestIdleCallback || setTimeout)(() => loadDetector().catch(() => {}));
+(window.requestIdleCallback || setTimeout)(() => {
+  loadDetector().catch(() => {});
+  voice.preload();
+});
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});

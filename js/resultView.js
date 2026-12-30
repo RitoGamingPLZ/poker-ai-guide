@@ -59,7 +59,7 @@ export function createResultView(container, { onScanAgain }) {
     }
     if (reveal !== playing) return;
     reveal = null;
-    voice.speak(phrases.join('，'));
+    voice.speakResult(top3, phrases.join('，'));
   }
 
   $('#again').addEventListener('click', onScanAgain);
