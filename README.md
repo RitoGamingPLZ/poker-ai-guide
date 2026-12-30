@@ -287,7 +287,7 @@ Stock `onnxruntime-web@1.21.0` ships hundreds of unused operator kernels (`12.08
 
 ### GitHub Pages
 
-Every push to `main` also publishes to <https://ritogamingplz.github.io/poker-ai-guide/> (`.github/workflows/pages.yml`): it runs the unit checks, builds `dist` and deploys it. Pages ignores `_headers`, which only sets caching here.
+Every push to `main` also publishes to <https://ritogamingplz.github.io/poker-ai-guide/> (`.github/workflows/deploy.yml`): it runs the unit checks, builds `dist` and deploys only if both pass. Pull requests are checked too, but not deployed. The Cloudflare site is still deployed by hand, below. Pages ignores `_headers`, which only sets caching here.
 
 ### Build & Deploy
 
