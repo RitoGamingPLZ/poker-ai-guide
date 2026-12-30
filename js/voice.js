@@ -19,8 +19,16 @@ try {
   // Storage unavailable: sound stays on
 }
 let lastLine = '';
+let current = null; // the line being read; a stopped line is dropped, so it never counts as finished
+
+function silence() {
+  current = null;
+  synth?.cancel();
+}
 
 export const voice = {
+  /** Called with true when a line starts, and false once it has been read to the end. */
+  onSpeaking: null,
   get enabled() {
     return enabled;
   },
@@ -33,7 +41,7 @@ export const voice = {
     } catch {
       // Storage unavailable: the choice lasts until the page closes
     }
-    if (!enabled) synth?.cancel();
+    if (!enabled) silence();
     else if (lastLine) this.speak(lastLine);
     else this.unlock();
   },
@@ -46,16 +54,23 @@ export const voice = {
     if (!enabled) return;
     const chosen = cantoneseVoice();
     if (!chosen) return; // never read Cantonese with a Mandarin or English voice
-    synth.cancel();
+    silence();
     const line = new SpeechSynthesisUtterance(text);
     line.voice = chosen;
     line.lang = chosen.lang;
     line.pitch = 0.8;
     line.rate = 0.95;
+    line.onend = () => {
+      if (current !== line) return;
+      current = null;
+      this.onSpeaking?.(false);
+    };
+    current = line;
+    this.onSpeaking?.(true);
     synth.speak(line);
   },
   stop() {
     lastLine = '';
-    synth?.cancel();
+    silence();
   },
 };

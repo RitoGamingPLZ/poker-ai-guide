@@ -42,6 +42,7 @@
   paint-order: stroke fill;
 }
 .subtitle span { display: inline-block; }
+.subtitle.is-said { visibility: hidden; } /* keeps its space, so the rows stay put */
 
 .again { align-self: center; }
 

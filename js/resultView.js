@@ -17,6 +17,15 @@ export function createResultView(container, { onScanAgain }) {
 
   const $ = (sel) => container.querySelector(sel);
 
+  // The line leaves the screen 1 s after it has been read out. With no voice it stays, to be read.
+  let leaving = 0;
+  function showLine(stay) {
+    clearTimeout(leaving);
+    if (stay) $('#subtitle').classList.remove('is-said');
+    else leaving = setTimeout(() => $('#subtitle').classList.add('is-said'), 1000);
+  }
+  voice.onSpeaking = showLine;
+
   /** The film's order: each row in turn, then the spoken line. All timing is in css/result.css. */
   async function render(top3) {
     $('#rows').innerHTML = top3.length
@@ -34,6 +43,7 @@ export function createResultView(container, { onScanAgain }) {
 
     const phrases = moviePhrases(top3);
     const subtitle = $('#subtitle');
+    showLine(true);
     subtitle.innerHTML = phrases
       .map((phrase, i, all) => `<span>${phrase}${i < all.length - 1 ? '，' : ''}</span>`)
       .join('<wbr>');
