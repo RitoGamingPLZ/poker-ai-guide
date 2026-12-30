@@ -10,6 +10,7 @@ import { normalizeCardCode } from './cardRenderer.js';
 const DEFAULT_CLASSES_URL = './model/classes.json';
 const CONF_FLOOR = 0.08;
 const NMS_IOU_THRESHOLD = 0.45;
+const SHRUNK_FILL = 0.4; // share of the model input a shrunk image takes up
 const MAX_CLUSTERS = 40; // corners, not cards: each card can show up to four
 
 let ortPromise = null;
@@ -205,8 +206,9 @@ export function decodeYoloOutput(outputData, dims, classes, meta = {}) {
 
 /**
  * Ultralytics-style aspect-preserving letterbox preprocessing to NCHW Float32 [1, 3, S, S].
+ * fill < 1 shrinks the image further inside the gray frame.
  */
-function preprocessImage(imageSource, inputSize, cropRect = null) {
+function preprocessImage(imageSource, inputSize, cropRect = null, fill = 1) {
   const srcW = imageSource.naturalWidth || imageSource.videoWidth || imageSource.width;
   const srcH = imageSource.naturalHeight || imageSource.videoHeight || imageSource.height;
 
@@ -215,7 +217,7 @@ function preprocessImage(imageSource, inputSize, cropRect = null) {
   const sw = cropRect ? cropRect.w : srcW;
   const sh = cropRect ? cropRect.h : srcH;
 
-  const scale = Math.min(inputSize / sw, inputSize / sh);
+  const scale = fill * Math.min(inputSize / sw, inputSize / sh);
   const nw = Math.round(sw * scale);
   const nh = Math.round(sh * scale);
   const padX = Math.floor((inputSize - nw) / 2);
@@ -301,8 +303,8 @@ export async function analyzeCardImage(imageSource, onProgress = () => {}) {
   const inputName = session.inputNames[0];
   const outputName = session.outputNames[0];
 
-  const runPass = async (cropRect) => {
-    const prep = preprocessImage(imageSource, inputSize, cropRect);
+  const runPass = async (cropRect, fill) => {
+    const prep = preprocessImage(imageSource, inputSize, cropRect, fill);
     const tensor = new ort.Tensor('float32', prep.data, [1, 3, inputSize, inputSize]);
     const outputs = await session.run({ [inputName]: tensor });
     const outTensor = outputs[outputName];
@@ -314,7 +316,14 @@ export async function analyzeCardImage(imageSource, onProgress = () => {}) {
   let { cards, prep } = await runPass(null);
   let usedZoomFallback = false;
 
-  // Automatic 2x center zoom pass if no card found on full image (helps distant mobile photos)
+  // Small images are mostly one card filling the frame, with corners far bigger than any the model
+  // was trained on. Look again with the image shrunk and keep the surer reading.
+  if (cards.length === 0 || Math.max(prep.origW, prep.origH) < inputSize) {
+    const shrunk = await runPass(null, SHRUNK_FILL);
+    if ((shrunk.cards[0]?.confidence ?? 0) > (cards[0]?.confidence ?? 0)) cards = shrunk.cards;
+  }
+
+  // Automatic 2x center zoom pass if still no card found (helps distant mobile photos)
   if (cards.length === 0) {
     onProgress('closer');
     const cw = Math.round(prep.origW * 0.5);
